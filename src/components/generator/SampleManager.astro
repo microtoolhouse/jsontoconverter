@@ -1,0 +1,25 @@
+---
+---
+<div class="flex items-center justify-between border-b border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3.5 py-2 text-sm">
+  <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none" id="sample-tabs-list">
+    <button
+      type="button"
+      data-sample-index="0"
+      class="sample-tab-btn active inline-flex items-center gap-1 px-3 py-1.5 rounded-[6px] bg-[var(--color-canvas-elevated)] border border-[var(--color-hairline)] text-[var(--color-ink)] font-medium shadow-xs text-xs sm:text-sm"
+    >
+      <span>Sample 1</span>
+    </button>
+  </div>
+
+  <button
+    id="btn-add-sample"
+    type="button"
+    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border border-dashed border-[var(--color-hairline)] text-[var(--color-mute)] hover:text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors text-xs sm:text-sm font-medium shrink-0 ml-2"
+    title="Add another JSON sample to infer optional/nullable fields across multiple variations"
+  >
+    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+    </svg>
+    Add Sample
+  </button>
+</div>

@@ -1,0 +1,429 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ToolCard from "../components/layout/ToolCard.astro";
+import AdSlot from "../components/ads/AdSlot.astro";
+import { siteSeo } from "../data/seo/siteSeo";
+import {
+  createWebSiteSchema,
+  createOrganizationSchema,
+  createFaqSchema,
+} from "../lib/seo/schema";
+
+const tools = [
+  {
+    title: "JSON to TypeScript",
+    description: "Generate clean TypeScript interfaces, type aliases, and union models from single or multiple JSON samples.",
+    href: "/json-to-typescript/",
+    badge: "TS 5+ Ready",
+    icon: "TS",
+    features: [
+      "Multi-sample merging (up to 20 samples)",
+      "Optional vs nullable property detection",
+      "Root array & union type support",
+      "Interface or type alias emission",
+    ],
+  },
+  {
+    title: "JSON to Zod Schema",
+    description: "Generate Zod 4 runtime validation schemas and inferred static TypeScript types with instant live sample verification.",
+    href: "/json-to-zod/",
+    badge: "Zod 4 Target",
+    icon: "z",
+    features: [
+      "Zod 4 schema and z.infer static types",
+      "Safe in-memory runtime verification",
+      "Configurable object strictness modes",
+      "Format detection (email, url, uuid)",
+    ],
+  },
+  {
+    title: "JSON to CSV Converter",
+    description: "Transform complex JSON arrays and objects into downloadable CSV files for Microsoft Excel and Google Sheets.",
+    href: "/json-to-csv/",
+    badge: "RFC 4180",
+    icon: "CSV",
+    features: [
+      "Nested object flattening (dot notation)",
+      "Spreadsheet formula-injection protection",
+      "Custom delimiters & Excel UTF-8 BOM",
+      "Interactive table preview & download",
+    ],
+  },
+];
+
+const faqs = [
+  {
+    question: "How to convert a JSON to CSV?",
+    answer: "To convert JSON to CSV: 1) Paste your JSON array or object into the input editor or click 'Upload File' to select your .json document. 2) The engine instantly parses the payload, flattens nested objects into dot-notation columns (e.g. user.address.city), and applies RFC 4180 escaping. 3) Configure optional settings such as custom delimiters (comma, semicolon, tab, pipe) or Excel UTF-8 BOM. 4) Inspect the dataset in the interactive Table Preview. 5) Click 'Download CSV' to save the file or 'Copy' to transfer the text directly to your clipboard. All operations execute 100% locally in your browser.",
+  },
+  {
+    question: "How to turn a JSON into a CSV?",
+    answer: "Turning a JSON into a CSV follows a structured transformation pipeline: First, child objects are flattened so that nested keys become combined column paths. Second, the engine evaluates all objects to construct an exhaustive header row. Third, each record's values are serialized, escaping commas, line breaks, and quotation marks according to RFC 4180 rules. Our free online tool automates this entire pipeline in microseconds with zero server uploads.",
+  },
+  {
+    question: "Can you convert CSV to JSON?",
+    answer: "Yes, converting CSV back into JSON is a standard bidirectional data engineering task. The process reads the first line of the CSV as property keys, iterates through subsequent lines to extract cell values, handles quoted strings, and builds an array of JavaScript objects. If the CSV headers use dot notation (e.g. 'address.city'), advanced parsers can even reconstitute deeply nested JSON trees.",
+  },
+  {
+    question: "How to convert a CSV to JSON?",
+    answer: "You can convert a CSV to JSON using various methods: 1) Online: Use an in-browser converter that maps header columns to object properties. 2) Python: Read lines with 'csv.DictReader' and dump to JSON with 'json.dump()'. 3) Node.js: Stream lines using 'readline' or the 'csv-parse' package. 4) Excel / Google Sheets: Export as tabular data or use built-in Google Apps Script to export spreadsheet ranges directly to JSON.",
+  },
+  {
+    question: "How to convert JSON to CSV in Python?",
+    answer: "In Python, you can convert JSON to CSV using the built-in standard library without third-party dependencies: \n\nimport json, csv\n\nwith open('data.json', 'r', encoding='utf-8') as f:\n    data = json.load(f)\n\nwith open('output.csv', 'w', newline='', encoding='utf-8') as f:\n    writer = csv.DictWriter(f, fieldnames=data[0].keys())\n    writer.writeheader()\n    writer.writerows(data)\n\nAlternatively, with Pandas: 'import pandas as pd; pd.read_json(\"data.json\").to_csv(\"output.csv\", index=False)'.",
+  },
+  {
+    question: "How to convert CSV file to JSON in Node.js?",
+    answer: "In modern Node.js (ESM), you can convert a CSV file to JSON using native streams or the popular 'csv-parse' package: \n\nimport fs from 'node:fs/promises';\nimport { parse } from 'csv-parse/sync';\n\nconst csvContent = await fs.readFile('data.csv', 'utf-8');\nconst records = parse(csvContent, { columns: true, skip_empty_lines: true });\nawait fs.writeFile('data.json', JSON.stringify(records, null, 2));\nconsole.log(`Converted ${records.length} rows to JSON.`);",
+  },
+  {
+    question: "How are nested objects handled during CSV conversion?",
+    answer: "By default, nested objects are flattened using standard dot-notation (e.g. { address: { city: 'Mumbai' } } becomes address.city). If you prefer to preserve nested objects within a single cell, you can disable flattening in the options to keep them as compact JSON strings.",
+  },
+  {
+    question: "How are nested arrays handled without duplicating rows?",
+    answer: "Nested arrays are preserved as compact, serialized JSON strings inside their respective cells. Our engine never silently expands arrays into duplicate rows (avoiding destructive Cartesian multiplication), ensuring that row counts remain strictly 1:1 with your source data records.",
+  },
+  {
+    question: "What is spreadsheet formula injection protection?",
+    answer: "Spreadsheet applications like Microsoft Excel and Google Sheets interpret cells starting with =, +, -, @, \\t, or \\r as executable formulas. If an untrusted JSON payload contains malicious commands, opening the CSV can compromise user devices. Our formula protection prepends a single quote (') to dangerous text while intelligently preserving legitimate negative numbers (like -42.5).",
+  },
+  {
+    question: "Why should I enable the UTF-8 BOM toggle for Microsoft Excel?",
+    answer: "Microsoft Excel on Windows often defaults to legacy ANSI character encoding when opening CSV files, which mangles non-ASCII characters (such as accented characters, Asian glyphs, and emojis). Enabling the UTF-8 Byte Order Mark (BOM) instructs Excel to open the file using UTF-8 encoding.",
+  },
+  {
+    question: "Does the download contain all rows if the preview is limited?",
+    answer: "Yes. The table preview is capped (e.g. at 50 rows) purely to keep the browser interface blazing fast. When you click 'Download CSV' or 'Copy', the entire processed dataset containing all accepted records is exported.",
+  },
+];
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    createWebSiteSchema(),
+    createOrganizationSchema(),
+    createFaqSchema(faqs, siteSeo.home.canonicalUrl),
+  ].filter(Boolean),
+};
+---
+
+<BaseLayout
+  title={siteSeo.home.title}
+  description={siteSeo.home.description}
+  canonicalUrl={siteSeo.home.canonicalUrl}
+  ogImage={siteSeo.home.ogImage}
+  keywords={siteSeo.home.secondaryKeywords}
+  schemaJson={websiteSchema}
+>
+  <!-- Hero Section -->
+  <section class="border-b border-[var(--color-hairline)] bg-[var(--color-canvas)] py-16 sm:py-24">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 text-center">
+      <!-- Top Badge -->
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] px-3.5 py-1 text-xs sm:text-sm font-medium text-[var(--color-body)] mb-6 shadow-xs">
+        <span class="flex h-2 w-2 rounded-full bg-blue-500"></span>
+        Privacy-First Developer Utilities
+      </div>
+
+      <!-- Main Heading -->
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--color-ink)] leading-tight">
+        Free JSON Developer Tools
+      </h1>
+
+      <!-- Tagline & Subtitle -->
+      <p class="mt-4 text-lg sm:text-2xl font-semibold text-blue-600 dark:text-blue-400 tracking-tight">
+        Your JSON, any format, in seconds.
+      </p>
+      <p class="mt-2.5 text-base sm:text-lg text-[var(--color-body)] max-w-2xl mx-auto leading-relaxed">
+        Convert JSON data into TypeScript interfaces, Zod validation schemas and spreadsheet-ready CSV files.
+      </p>
+
+      <!-- Key Guarantees -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--color-body)]">
+        <span class="flex items-center gap-1.5 font-medium">
+          <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Zero Server Uploads
+        </span>
+        <span class="flex items-center gap-1.5 font-medium">
+          <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          No Registration
+        </span>
+        <span class="flex items-center gap-1.5 font-medium">
+          <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Instant Browser Execution
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools Grid -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {tools.map((tool) => (
+        <ToolCard
+          title={tool.title}
+          description={tool.description}
+          href={tool.href}
+          badge={tool.badge}
+          icon={tool.icon}
+          features={tool.features}
+        />
+      ))}
+    </div>
+  </section>
+
+  <AdSlot slotId="home-mid-slot" />
+
+  <!-- Why Privacy Matters Section -->
+  <section class="border-y border-[var(--color-hairline)] bg-[var(--color-canvas-subtle)] py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)]">
+          Engineered for Confidential Developer Data
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-[var(--color-body)] leading-relaxed">
+          Real production JSON contains customer emails, database IDs, session tokens, and business records. Traditional cloud converters expose your payload to server logs and third-party tracking.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6">
+          <div class="text-2xl mb-3">🔒</div>
+          <h3 class="font-bold text-base text-[var(--color-ink)] mb-1.5">Local Sandboxing</h3>
+          <p class="text-sm text-[var(--color-body)] leading-relaxed">
+            All parsing and transformation is executed within your browser's V8 or JavaScriptCore runtime. Data never traverses the internet.
+          </p>
+        </div>
+
+        <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6">
+          <div class="text-2xl mb-3">⚡</div>
+          <h3 class="font-bold text-base text-[var(--color-ink)] mb-1.5">Web Worker Parallelism</h3>
+          <p class="text-sm text-[var(--color-body)] leading-relaxed">
+            Heavy schema inference and CSV serialization run in dedicated background worker threads, preventing user interface lag.
+          </p>
+        </div>
+
+        <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6">
+          <div class="text-2xl mb-3">🛡️</div>
+          <h3 class="font-bold text-base text-[var(--color-ink)] mb-1.5">Formula Injection Safe</h3>
+          <p class="text-sm text-[var(--color-body)] leading-relaxed">
+            Our CSV generator automatically protects spreadsheets against malicious command execution without altering legitimate numbers.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deep-Dive Technical Content: JSON to CSV Architecture & Edge Cases -->
+  <section class="border-b border-[var(--color-hairline)] bg-[var(--color-canvas)] py-16 sm:py-20">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      <div class="max-w-3xl mb-12">
+        <span class="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          In-Depth Technical Reference
+        </span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-ink)]">
+          A Developer's Guide to JSON to CSV Conversion: Working Mechanics, Code Examples, and Critical Edge Cases
+        </h2>
+        <p class="mt-3 text-base text-[var(--color-body)] leading-relaxed">
+          Converting hierarchical JSON datasets into flat, comma-separated spreadsheet files is one of the most frequent tasks in software engineering, API integration, and business data analysis. While straightforward on the surface, robust JSON-to-CSV transformation requires rigorous handling of multi-level object trees, diverse array types, RFC 4180 escaping standards, and spreadsheet security protections.
+        </p>
+      </div>
+
+      <div class="space-y-12 text-sm sm:text-base text-[var(--color-body)] leading-relaxed">
+        <!-- 1. How Conversion Works Under the Hood -->
+        <div class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+          <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+            1. The Core Transformation Engine: Tree Flattening vs. 2D Grids
+          </h3>
+          <p class="mb-4">
+            JSON is an inherently recursive, multi-dimensional document standard where objects can nest infinitely within other objects and arrays. In contrast, CSV (Comma-Separated Values) is strictly a flat, two-dimensional matrix composed of uniform rows and fixed columns. To bridge this structural divide, our conversion engine follows a deterministic five-stage pipeline:
+          </p>
+          <ol class="list-decimal pl-6 space-y-2 text-sm sm:text-base">
+            <li><strong>Dataset Normalization:</strong> Root objects or single entities are automatically encapsulated into a single-item array, ensuring identical processing logic across single documents and batch collections.</li>
+            <li><strong>Recursive Key-Path Flattening:</strong> Nested child objects are traversed using depth-first search (DFS). Property keys are concatenated using dot notation (e.g., <code class="font-mono text-xs bg-[var(--color-canvas-subtle)] px-1.5 py-0.5 rounded">user.address.geo.lat</code>) to create unambiguous, self-describing column identifiers.</li>
+            <li><strong>Heterogeneous Column Union:</strong> In real-world API responses, objects frequently contain divergent keys due to optional fields or schema evolution. The engine aggregates the union of all distinct keys across all records in order of first appearance to construct the complete CSV header row.</li>
+            <li><strong>Cell Value Serialization &amp; Escaping:</strong> Every cell is normalized to its primitive text representation, applying strict RFC 4180 escaping rules whenever values contain commas, quotation marks, or newline characters.</li>
+            <li><strong>Spreadsheet Security Hardening:</strong> Leading arithmetic operators and command prefixes are sanitized to neutralize formula-injection vectors before emitting the final byte sequence.</li>
+          </ol>
+        </div>
+
+        <!-- 2. Concrete Example -->
+        <div class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+          <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+            2. Concrete Practical Example: Nested JSON to RFC 4180 CSV
+          </h3>
+          <p class="mb-4">
+            Consider a typical e-commerce API response containing customer records with nested shipping coordinates, missing keys, and special formatting characters:
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-6">
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+                Source JSON Input (Nested &amp; Irregular)
+              </h4>
+              <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-[var(--color-body)] border border-[var(--color-hairline)]">[
+  &#123;
+    "orderId": "ORD-1092",
+    "customer": &#123;
+      "name": "Jane Doe",
+      "email": "jane@example.com"
+    &#125;,
+    "shipping": &#123;
+      "city": "Austin, TX",
+      "zip": "78701"
+    &#125;,
+    "tags": ["express", "vip"],
+    "notes": "Leave at \"back door\"\nRing bell",
+    "refunded": null
+  &#125;,
+  &#123;
+    "orderId": "ORD-1093",
+    "customer": &#123;
+      "name": "Alex Smith",
+      "email": "alex@example.com"
+    &#125;,
+    "shipping": &#123;
+      "city": "Seattle",
+      "zip": "98101"
+    &#125;,
+    "total": 149.99
+  &#125;
+]</pre>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+                Generated RFC 4180 CSV Output
+              </h4>
+              <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-blue-600 dark:text-blue-400 border border-[var(--color-hairline)]">orderId,customer.name,customer.email,shipping.city,shipping.zip,tags,notes,refunded,total
+ORD-1092,Jane Doe,jane@example.com,"Austin, TX",78701,"[""express"",""vip""]","Leave at ""back door""
+Ring bell",,
+ORD-1093,Alex Smith,alex@example.com,Seattle,98101,,,,149.99</pre>
+            </div>
+          </div>
+
+          <p class="text-sm text-[var(--color-mute)]">
+            Notice how the city value <code class="font-mono text-xs">"Austin, TX"</code> is automatically enclosed in double quotes because it contains a comma delimiter. The notes field containing quotes and line breaks is wrapped and escaped with doubled double-quotes (<code class="font-mono text-xs">""back door""</code>), while the second record gracefully leaves absent columns empty (<code class="font-mono text-xs">tags, notes, refunded</code>) without misaligning the subsequent <code class="font-mono text-xs">total</code> column.
+          </p>
+        </div>
+
+        <!-- 3. Critical Edge Cases & Production Security -->
+        <div class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+          <h3 class="text-xl font-bold text-[var(--color-ink)] mb-4">
+            3. Critical Edge Cases and How Production Converters Resolve Them
+          </h3>
+          
+          <div class="space-y-6">
+            <div>
+              <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+                A. Deeply Nested Objects vs. Key Collisions
+              </h4>
+              <p class="text-sm sm:text-base leading-relaxed">
+                When APIs return deep objects, flattening paths into dot-delimited strings preserves hierarchy clarity. However, edge cases arise if a JSON document contains both a literal key named <code class="font-mono text-xs">"address.city"</code> and a nested structure <code class="font-mono text-xs">&#123; "address": &#123; "city": ... &#125; &#125;</code>. High-grade converters track absolute property lineages and prevent index overwrites, ensuring data integrity across complex payloads.
+              </p>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+                B. Nested Array Preservation vs. Record Multiplication
+              </h4>
+              <p class="text-sm sm:text-base leading-relaxed">
+                Naive converters often attempt to expand array fields into duplicate rows (cross-product row multiplication). For instance, an order with 10 line items becomes 10 duplicated rows, which severely corrupts accounting totals and record counts in spreadsheets. Our engine preserves arrays as compact, serialized JSON strings inside their respective cells, maintaining a strict 1:1 mapping between source JSON entities and spreadsheet rows.
+              </p>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+                C. Spreadsheet Formula Injection (CSV Injection) Vulnerabilities
+              </h4>
+              <p class="text-sm sm:text-base leading-relaxed">
+                If a cell value begins with characters such as <code class="font-mono text-xs">=</code>, <code class="font-mono text-xs">+</code>, <code class="font-mono text-xs">-</code>, <code class="font-mono text-xs">@</code>, <code class="font-mono text-xs">\t</code>, or <code class="font-mono text-xs">\r</code>, desktop spreadsheet applications (Microsoft Excel, LibreOffice Calc) interpret the text as dynamic executable macros (e.g., <code class="font-mono text-xs">=cmd|' /C calc'!A0</code>). If an attacker submits a user profile with their name set to a malicious formula, exporting that JSON to CSV can compromise employee computers. Our converter defends against this exploit by prepending a safe apostrophe (<code class="font-mono text-xs">'</code>) to formula-like text while intelligently preserving valid numeric values such as <code class="font-mono text-xs">-45.20</code> or <code class="font-mono text-xs">+1.85</code>.
+              </p>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+                D. International Encoding and Microsoft Excel UTF-8 BOM
+              </h4>
+              <p class="text-sm sm:text-base leading-relaxed">
+                While modern web software standardizes on UTF-8 without byte order marks, legacy builds of Microsoft Excel on Windows default to the system's ANSI or Windows-1252 code page when opening raw <code class="font-mono text-xs">.csv</code> files. This results in severe character corruption (mojibake) for non-ASCII characters, French accents, Asian scripts, and modern emojis (e.g. displaying <code class="font-mono text-xs">CafÃ©</code> instead of <code class="font-mono text-xs">Café</code>). By prepending the three-byte UTF-8 Byte Order Mark (<code class="font-mono text-xs">\uFEFF</code>), our tool forces Excel to render all international Unicode characters with pristine clarity.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Guides Callout -->
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 py-16">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--color-ink)]">
+          Developer Guides &amp; References
+        </h2>
+        <p class="text-sm text-[var(--color-mute)] mt-1">In-depth technical articles on TypeScript typing and spreadsheet data modeling.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <a href="/guides/json-to-typescript/" class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-[var(--color-mute)] transition-all group">
+        <h3 class="font-bold text-base text-[var(--color-ink)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+          How to Convert JSON to TypeScript Interfaces &rarr;
+        </h3>
+        <p class="mt-1.5 text-sm text-[var(--color-body)]">Comprehensive guide on typing API responses, union types, and property optionality.</p>
+      </a>
+
+      <a href="/guides/optional-vs-nullable/" class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-[var(--color-mute)] transition-all group">
+        <h3 class="font-bold text-base text-[var(--color-ink)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+          Optional vs Nullable in TypeScript &amp; Zod &rarr;
+        </h3>
+        <p class="mt-1.5 text-sm text-[var(--color-body)]">Understanding undefined vs null in JSON API payloads and data schemas.</p>
+      </a>
+
+      <a href="/guides/json-to-zod/" class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-[var(--color-mute)] transition-all group">
+        <h3 class="font-bold text-base text-[var(--color-ink)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+          Generating Zod 4 Schemas from JSON &rarr;
+        </h3>
+        <p class="mt-1.5 text-sm text-[var(--color-body)]">Runtime validation best practices, strictness settings, and type inference.</p>
+      </a>
+
+      <a href="/guides/json-to-csv/" class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-[var(--color-mute)] transition-all group">
+        <h3 class="font-bold text-base text-[var(--color-ink)] group-hover:text-blue-600 dark:group-hover:text-blue-400">
+          JSON to CSV: Flattening &amp; Excel Security &rarr;
+        </h3>
+        <p class="mt-1.5 text-sm text-[var(--color-body)]">Dot-notation flattening, UTF-8 BOM encoding, and formula injection defenses.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- FAQs Section -->
+  <section class="border-t border-[var(--color-hairline)] bg-[var(--color-canvas-subtle)] py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)] mb-8 text-center">
+        Frequently Asked Questions
+      </h2>
+      <div class="space-y-4">
+        {faqs.map((faq) => (
+          <details class="group rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 transition-all">
+            <summary class="flex cursor-pointer items-center justify-between font-semibold text-base sm:text-lg text-[var(--color-ink)] select-none">
+              <span>{faq.question}</span>
+              <span class="transition-transform group-open:rotate-180 text-[var(--color-mute)] text-sm">
+                ▼
+              </span>
+            </summary>
+            <div class="mt-3.5 text-sm sm:text-base leading-relaxed text-[var(--color-body)] border-t border-[var(--color-hairline)] pt-3.5 whitespace-pre-line">
+              {faq.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

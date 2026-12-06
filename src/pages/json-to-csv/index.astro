@@ -1,0 +1,200 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import CsvWorkspace from "../../components/csv/CsvWorkspace.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+
+const faqs = [
+  {
+    question: "How do I insert JSON into Excel?",
+    answer: "To insert JSON into Excel cleanly: 1) Paste or upload your JSON in our free JSON to CSV Converter above, toggle 'UTF-8 BOM' for international characters, and click 'Download CSV'—then open the file directly in Excel. 2) Or natively in Excel (Microsoft 365 / Excel 2016+): go to Data -> Get Data -> From File -> From JSON, select your .json file, convert the records into a table in Power Query, expand nested columns, and click Close & Load.",
+  },
+  {
+    question: "How to extract data from JSON in Excel?",
+    answer: "In Microsoft Excel's Power Query Editor, you can extract data from nested JSON by selecting your source file via Data -> Get Data -> From File -> From JSON. Click 'To Table' to convert records into rows, then click the double-arrow expand icon in the column header to extract nested object properties and list values into individual worksheet columns. For instant extraction without manual Power Query clicks, convert your JSON to CSV here with 'Flatten Nested Objects (a.b.c)' enabled.",
+  },
+  {
+    question: "What is JSON and why is it used?",
+    answer: "JSON (JavaScript Object Notation) is a lightweight, human-readable data-interchange format built around key-value pairs and ordered arrays. It is used universally across REST APIs, GraphQL endpoints, configuration files, and NoSQL databases because it is language-independent, compact over networks, and maps directly to native objects and arrays in JavaScript, Python, Go, and modern programming languages.",
+  },
+  {
+    question: "How to load data from a JSON file?",
+    answer: "You can load data from a JSON file in several ways depending on your environment: 1) In the browser tool above: click 'Upload File' or drag and drop a .json file directly into the editor (processed locally via the FileReader API). 2) In JavaScript/Node.js: read the file with fs.readFile and parse it using JSON.parse(). 3) In Python: open the file and run json.load(file) or pandas.read_json('data.json').",
+  },
+  {
+    question: "Can I convert a JSON to CSV?",
+    answer: "Yes, you can convert almost any valid JSON structure into CSV. Collections of objects (e.g. '[{\"id\": 1}, {\"id\": 2}]') map directly into rows and columns, while single root objects are exported as a single-row dataset. When JSON objects contain child arrays or deeply nested sub-objects, our tool uses intelligent dot-notation flattening or serialized JSON strings so no data is discarded.",
+  },
+  {
+    question: "How can I convert JSON data to text?",
+    answer: "To convert JSON data into plain delimited text or readable text output: 1) Use the 'Raw CSV' view in our converter with your preferred delimiter (comma, tab, semicolon, or pipe) and click 'Copy' to copy the plain text directly to your clipboard. 2) Programmatically in JavaScript, call JSON.stringify(data, null, 2) for formatted plain text or serialize object values line by line.",
+  },
+  {
+    question: "How can I convert JSON data to table data?",
+    answer: "Our converter automatically transforms nested JSON data into two-dimensional table data. It scans all records in your JSON input, builds a unified header list by flattening nested objects with dot notation (such as address.city), aligns every record into rows, and renders an instant HTML Table Preview alongside a downloadable RFC 4180 CSV spreadsheet.",
+  },
+  {
+    question: "How to save JSON to database?",
+    answer: "You can save JSON to a database in two primary ways: 1) Document / Native JSON storage: Store the JSON payload directly in PostgreSQL (jsonb column), MySQL (JSON type), or MongoDB documents. 2) Relational table import: Flatten your JSON into structured CSV columns using our JSON to CSV Converter, then bulk-import the CSV into relational tables using PostgreSQL COPY, MySQL LOAD DATA INFILE, or SQLite .import.",
+  },
+  {
+    question: "Is JSON or CSV better?",
+    answer: "Neither format is universally better—they serve different engineering needs. JSON is superior for web APIs, configuration, and hierarchical tree data with nested objects and arrays. CSV is superior for flat, two-dimensional tabular datasets, financial reporting, Excel/Google Sheets analysis, and bulk relational database imports because it eliminates repeated field names and minimizes file size.",
+  },
+  {
+    question: "How do I convert JSON to columns in Excel?",
+    answer: "To convert JSON properties into separate Excel columns, convert your JSON using our JSON to CSV Converter (which flattens nested keys like user.profile.email into dedicated columns) and open the exported CSV in Excel. If working inside Excel with a JSON string in a single cell, you can also use Data -> Text to Columns or Power Query's Transform -> Parse -> JSON -> Expand to split keys into columns.",
+  },
+  {
+    question: "Can I view a JSON file in Excel?",
+    answer: "Yes. You can view a JSON file in Excel either by converting it to an Excel-compatible CSV file using our browser converter (with UTF-8 BOM enabled for accurate character display) and opening it in Excel, or by importing the .json file directly via Excel's Data -> Get Data -> From File -> From JSON Power Query connector.",
+  },
+  {
+    question: "How to view JSON as a table?",
+    answer: "Paste or upload your JSON payload in the JSON Input editor above and look at the 'Table Preview' tab on the right. The converter immediately parses your JSON records, flattens nested keys into clean column headers, and displays your data in a scrollable, structured table without uploading anything to a server.",
+  },
+  {
+    question: "How can I convert JSON to CSV online?",
+    answer: "You can convert JSON to CSV online in three simple steps using our free browser utility: 1) Paste your JSON array or object directly into the JSON Input editor, or click 'Upload File' to select a .json file from your computer. 2) Configure delimiter, line endings, or formatting toggles as needed. 3) Inspect the interactive Table Preview or Raw CSV view, then click 'Download CSV' or 'Copy'. All operations run 100% locally in your browser.",
+  },
+  {
+    question: "Can I convert JSON to Excel online for free?",
+    answer: "Yes, our converter is completely free to use with no account creation, subscriptions, or row limits. The entire conversion engine executes inside your browser using Web Workers for non-blocking performance, processing JSON files up to 5 MB and generating CSV files that open cleanly in Microsoft Excel, LibreOffice Calc, Apple Numbers, and Google Sheets.",
+  },
+  {
+    question: "How to convert JSON file to Excel offline?",
+    answer: "If you are working in an air-gapped environment or offline, you can convert JSON to Excel using: 1) Python Pandas: 'import pandas as pd; pd.read_json(\"data.json\").to_excel(\"data.xlsx\", index=False)'. 2) Node.js: Stream and serialize records using 'fs' and 'csv-stringify'. 3) Command Line: Pipe 'jq' output with '@csv' into a .csv file. 4) Excel Power Query: Import locally via Data -> Get Data -> From File -> From JSON.",
+  },
+  {
+    question: "How to turn JSON into CSV?",
+    answer: "Turning JSON into CSV follows a deterministic pipeline: 1) Normalize the input into an array of objects. 2) Recursively flatten nested objects into dot-delimited column paths (e.g., 'user.profile.avatar'). 3) Collect the union of all unique keys across records to form the header row. 4) Escape values containing delimiters, quotes, or line breaks according to RFC 4180 rules and join rows with CRLF or LF line endings.",
+  },
+  {
+    question: "What is the best tool for converting JSON to CSV?",
+    answer: "The best JSON to CSV converter combines strict data privacy, accurate nested flattening, and spreadsheet security. jsontoconverter.com processes everything 100% client-side in your browser, adheres to RFC 4180 escaping, defends against Excel formula injection (=, +, -, @), and uses Web Workers to handle payloads up to 5 MB without freezing your browser.",
+  },
+];
+---
+
+<ToolLayout
+  title={siteSeo.jsonToCsv.title}
+  description={siteSeo.jsonToCsv.description}
+  canonicalUrl={siteSeo.jsonToCsv.canonicalUrl}
+  ogImage={siteSeo.jsonToCsv.ogImage}
+  keywords={siteSeo.jsonToCsv.secondaryKeywords}
+  h1="Free JSON to CSV Converter"
+  subtitle="Convert JSON objects and arrays into spreadsheet-ready CSV files for Microsoft Excel and Google Sheets with formula protection and instant table preview."
+  badge="RFC 4180 Compliant"
+  faqs={faqs}
+>
+  <div slot="workspace">
+    <CsvWorkspace />
+  </div>
+
+  <div slot="content" class="space-y-12">
+    <!-- Introduction & Overview -->
+    <section>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] mb-4">
+        The Engineering Guide to Converting JSON into RFC 4180 Compliant Spreadsheets
+      </h2>
+      <p class="text-base leading-relaxed text-[var(--color-body)]">
+        Exporting API datasets, log archives, and database documents into spreadsheet formats is an indispensable daily requirement for data analysts, backend engineers, product managers, and financial analysts. While JSON is the undisputed lingua franca of web transport, spreadsheet software such as Microsoft Excel, Google Sheets, and LibreOffice Calc operate strictly on relational two-dimensional grids. Converting between these paradigms requires sophisticated flattening algorithms, robust escaping, and defensive security measures.
+      </p>
+      <p class="mt-3 text-base leading-relaxed text-[var(--color-body)]">
+        This high-performance client-side utility provides an enterprise-grade transformation engine that processes complex object trees, handles non-standard delimiters, and protects against spreadsheet security vulnerabilities directly within your web browser.
+      </p>
+    </section>
+
+    <!-- Visual Code Transformation -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        1. From Hierarchical Objects to Flat 2D Relational Columns
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        When flattening JSON objects, child hierarchies are unwrapped into composite dot-notation header paths. If a field contains special characters, commas, or line breaks, our engine automatically wraps the cell in quotes and doubles internal quotation marks per RFC 4180:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+            Input: Multi-Level JSON Array
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-[var(--color-body)] border border-[var(--color-hairline)]">[
+  &#123;
+    "sku": "PROD-99",
+    "details": &#123;
+      "name": "Mechanical Keyboard",
+      "category": "Electronics, Peripherals"
+    &#125;,
+    "pricing": &#123; "usd": 129.99, "currency": "USD" &#125;,
+    "features": ["RGB", "Hot-swap"],
+    "review": "Best \"clicky\" switch ever!\nHighly recommended."
+  &#125;
+]</pre>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+            Output: RFC 4180 Compliant CSV
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-blue-600 dark:text-blue-400 border border-[var(--color-hairline)]">sku,details.name,details.category,pricing.usd,pricing.currency,features,review
+PROD-99,Mechanical Keyboard,"Electronics, Peripherals",129.99,USD,"[""RGB"",""Hot-swap""]","Best ""clicky"" switch ever!
+Highly recommended."</pre>
+        </div>
+      </div>
+
+      <p class="text-sm text-[var(--color-mute)]">
+        Notice how the category field containing a comma (<code class="font-mono text-xs">"Electronics, Peripherals"</code>) and the multiline review containing internal double quotes (<code class="font-mono text-xs">""clicky""</code>) are seamlessly sanitized to prevent spreadsheet column shifts.
+      </p>
+    </section>
+
+    <!-- RFC 4180 & Spreadsheet Security -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        2. Strict RFC 4180 Escaping &amp; Formula Injection (CSV Injection) Defenses
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        Generating CSV strings via naive string interpolation (e.g. <code class="font-mono text-xs">values.join(",")</code>) leads to data corruption and serious security risks:
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            The RFC 4180 Specification
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            The IETF RFC 4180 standard establishes the international rules for CSV documents: fields containing delimiter characters (commas, semicolons), double-quote characters, or line breaks (CRLF) must be enclosed in double quotes. Any literal double quote occurring inside a field must be escaped by prepending another double quote (<code class="font-mono text-xs">""</code>). Our engine enforces 100% adherence to this standard.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Neutralizing Formula Injection (CSV Injection / DDE Attacks)
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            Spreadsheet applications like Microsoft Excel, LibreOffice, and Google Sheets evaluate formulas whenever a cell begins with characters such as <code class="font-mono text-xs">=</code>, <code class="font-mono text-xs">+</code>, <code class="font-mono text-xs">-</code>, <code class="font-mono text-xs">@</code>, tab (<code class="font-mono text-xs">\t</code>), or carriage return (<code class="font-mono text-xs">\r</code>). If an attacker injects a string like <code class="font-mono text-xs">=cmd|' /C calc'!A0</code> into user input (such as an order comment or username), opening the resulting CSV in Excel can trigger remote command execution. Our generator neutralizes this by prefixing an apostrophe (<code class="font-mono text-xs">'</code>) to dangerous strings, while intelligently identifying valid numeric values (such as <code class="font-mono text-xs">-24.95</code> or <code class="font-mono text-xs">+100</code>) so your numbers remain completely unaffected.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Excel UTF-8 BOM & Web Worker Architecture -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        3. Solving Excel Character Encoding (UTF-8 BOM) and Web Worker Scaling
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        When opening CSV files on Windows, Microsoft Excel historically ignores standard UTF-8 encoding and defaults to legacy system code pages (like Windows-1252), causing non-English characters, currency symbols (€, £, ¥), accents (é, ñ, ö), and emojis to display as corrupted mojibake symbols.
+      </p>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        By enabling the <strong>UTF-8 BOM</strong> toggle in our options bar, our exporter prepends the three-byte Unicode Byte Order Mark (<code class="font-mono text-xs">0xEF, 0xBB, 0xBF</code>) to the beginning of the file. This explicitly instructs Excel to render international characters with pristine accuracy without requiring manual import wizards.
+      </p>
+      <p class="text-sm sm:text-base leading-relaxed">
+        Furthermore, all processing is delegated to a dedicated browser <strong>Web Worker</strong>. Large JSON datasets up to 5 MB containing tens of thousands of objects are flattened and formatted in the background, keeping your browser tabs smooth and completely responsive.
+      </p>
+    </section>
+  </div>
+</ToolLayout>
+
+<script>
+  import "../../scripts/json-to-csv";
+</script>

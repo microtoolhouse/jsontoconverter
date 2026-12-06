@@ -1,0 +1,69 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/common/Breadcrumbs.astro";
+import { siteConfig } from "../lib/config/site";
+import { siteSeo } from "../data/seo/siteSeo";
+import { createBreadcrumbSchema } from "../lib/seo/schema";
+
+const breadcrumbs = siteSeo.about.breadcrumbs || [
+  { name: "Home", url: `${siteConfig.siteUrl}/` },
+  { name: "About", url: siteSeo.about.canonicalUrl },
+];
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@graph": [createBreadcrumbSchema(breadcrumbs, siteSeo.about.canonicalUrl)].filter(Boolean),
+};
+---
+
+<BaseLayout
+  title={siteSeo.about.title}
+  description={siteSeo.about.description}
+  canonicalUrl={siteSeo.about.canonicalUrl}
+  ogImage={siteSeo.about.ogImage}
+  schemaJson={schemaData}
+>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 py-16">
+    <Breadcrumbs items={breadcrumbs} class="mb-6" />
+
+    <header class="mb-10 pb-6 border-b border-[var(--color-hairline)]">
+      <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+        About the Project
+      </span>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-ink)]">
+        Privacy-First Developer Utilities
+      </h1>
+      <p class="mt-3 text-base text-[var(--color-body)] leading-relaxed">
+        {siteConfig.name} was created to solve a widespread problem in modern software engineering: developers need quick, reliable data converters, but existing tools are riddled with intrusive advertisements, slow servers, or dangerous telemetry that sends sensitive JSON payloads across the web.
+      </p>
+    </header>
+
+    <div class="space-y-8 text-base text-[var(--color-body)] leading-relaxed">
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-[var(--color-ink)]">Our Core Engineering Principles</h2>
+        <ul class="list-disc pl-5 space-y-2.5 text-sm sm:text-base">
+          <li><strong>Local In-Browser Execution:</strong> Zero backend APIs, zero database storage, and zero telemetry containing user input. Your JSON never leaves your browser.</li>
+          <li><strong>Microsecond Performance:</strong> Powered by static Astro.js architecture and native browser Web Workers for non-blocking UI responsiveness.</li>
+          <li><strong>Production-Grade Accuracy:</strong> Rigorously tested against RFC 4180 CSV specifications and TypeScript/Zod 4 type systems with 50+ automated unit tests.</li>
+          <li><strong>Clean, Distraction-Free UX:</strong> Designed with a Vercel-inspired Geist aesthetic, responsive mobile tabs, and zero deceptive dark patterns.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-bold text-[var(--color-ink)]">Who Uses This Toolkit?</h2>
+        <p class="text-sm sm:text-base">
+          Our tools are used daily by frontend engineers typing React components, backend architects validating API contracts, data analysts exporting spreadsheet records, and software engineering students learning TypeScript.
+        </p>
+      </section>
+
+      <div class="pt-6 border-t border-[var(--color-hairline)] flex gap-4">
+        <a href="/json-to-csv/" class="rounded-[6px] bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-[var(--color-canvas)]">
+          Try CSV Converter &rarr;
+        </a>
+        <a href="/contact/" class="rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--color-body)] hover:text-[var(--color-ink)]">
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

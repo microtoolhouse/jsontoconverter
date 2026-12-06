@@ -1,0 +1,57 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+---
+
+<GuideLayout
+  title={siteSeo.guideJsonToZod.title}
+  description={siteSeo.guideJsonToZod.description}
+  canonicalUrl={siteSeo.guideJsonToZod.canonicalUrl}
+  ogImage={siteSeo.guideJsonToZod.ogImage}
+  keywords={siteSeo.guideJsonToZod.secondaryKeywords}
+  h1="How to Generate Zod 4 Validation Schemas from JSON"
+  category="Runtime Schema Validation"
+  toolUrl="/json-to-zod/"
+  toolName="JSON to Zod Schema Generator"
+>
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Why Runtime Validation is Essential</h2>
+    <p>
+      TypeScript's type-checker exists only during build time. Once compiled to JavaScript, all type information is stripped away. If your backend service changes an API response structure or returns unexpected null values, your frontend code can crash with runtime errors like <code class="font-mono">Cannot read properties of undefined</code>.
+    </p>
+    <p>
+      Zod provides schema validation at runtime, parsing untrusted data before your application code touches it.
+    </p>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">The Single Source of Truth: z.infer</h2>
+    <p>
+      Instead of declaring a TypeScript interface and a separate Zod schema manually, Zod allows you to extract static types directly:
+    </p>
+    <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[6px] text-xs font-mono overflow-x-auto border border-[var(--color-hairline)]">
+import &#123; z &#125; from "zod";
+
+export const UserSchema = z.object(&#123;
+  id: z.number(),
+  name: z.string(),
+  email: z.string().email(),
+  active: z.boolean(),
+&#125;);
+
+// Extract compile-time type automatically:
+export type User = z.infer&lt;typeof UserSchema&gt;;</pre>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Strictness Modes in Zod</h2>
+    <p>
+      Zod allows configuring how schemas handle extra, unexpected keys:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-xs">
+      <li><strong>Strip (Default):</strong> Keys not defined in the schema are silently removed from the parsed output. Ideal for security-conscious backends.</li>
+      <li><strong>Strict (<code class="font-mono">.strict()</code>):</strong> If unexpected keys are present, parsing fails and throws a validation error. Ideal for internal RPC contracts.</li>
+      <li><strong>Passthrough (<code class="font-mono">.passthrough()</code>):</strong> Unrecognized keys are retained as-is without validation.</li>
+    </ul>
+  </section>
+</GuideLayout>

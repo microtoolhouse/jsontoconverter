@@ -1,0 +1,45 @@
+---
+import { siteConfig } from "../../lib/config/site";
+
+interface Props {
+  slotId?: string;
+  format?: "auto" | "rectangle" | "horizontal";
+  className?: string;
+}
+
+const { slotId = "default-slot", format = "auto", className = "" } = Astro.props;
+const isAdEnabled = siteConfig.adsense.enabled && Boolean(siteConfig.adsense.clientId);
+
+// Reserve dimensions based on ad format to guarantee CLS = 0
+const formatClasses =
+  format === "horizontal"
+    ? "min-h-[90px]"
+    : format === "rectangle"
+    ? "min-h-[250px]"
+    : "min-h-[100px] sm:min-h-[250px]";
+---
+
+{isAdEnabled ? (
+  <div
+    class={`ad-container my-8 flex justify-center items-center overflow-hidden w-full ${formatClasses} ${className}`}
+    style="content-visibility: auto; contain-intrinsic-size: 0px 250px;"
+  >
+    <ins
+      class="adsbygoogle block"
+      style="display:block"
+      data-ad-client={siteConfig.adsense.clientId}
+      data-ad-slot={slotId}
+      data-ad-format={format}
+      data-full-width-responsive="true"
+    />
+    <script is:inline>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+) : (
+  <div
+    class={`ad-placeholder hidden my-6 border border-dashed border-[var(--color-hairline)] rounded-[6px] p-4 text-center text-xs text-[var(--color-mute)] ${className}`}
+  >
+    <span>Advertisement</span>
+  </div>
+)}

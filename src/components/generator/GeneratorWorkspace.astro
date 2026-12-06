@@ -1,0 +1,82 @@
+---
+import EditorToolbar from "../editor/EditorToolbar.astro";
+import MobileEditorTabs from "../editor/MobileEditorTabs.astro";
+import FullscreenBar from "../editor/FullscreenBar.astro";
+import SampleManager from "./SampleManager.astro";
+import GeneratorOptions from "./GeneratorOptions.astro";
+import ZodOptionsBar from "./ZodOptionsBar.astro";
+import InferenceReport from "./InferenceReport.astro";
+import ValidationResults from "./ValidationResults.astro";
+
+interface Props {
+  mode: "typescript" | "zod";
+}
+
+const { mode } = Astro.props;
+const isTs = mode === "typescript";
+---
+
+<div class="w-full">
+  <div id="workspace-fullscreen-container" class="w-full">
+    <FullscreenBar title={isTs ? "JSON to TypeScript Converter" : "JSON to Zod Schema Generator"} />
+
+    <!-- Mobile Tab Switcher -->
+    <MobileEditorTabs
+      tabs={[
+        { id: "tab-input", label: "JSON Input", active: true },
+        { id: "tab-output", label: isTs ? "TypeScript Output" : "Zod 4 Schema" },
+        { id: "tab-report", label: isTs ? "Inference Report" : "Validation Report" },
+      ]}
+    />
+
+    <!-- Main Dual-Pane Workspace (20% taller input/output space) -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[640px] lg:h-[700px] mb-6">
+      <!-- LEFT PANE: JSON Input & Sample Manager -->
+      <div id="pane-input" class="flex flex-col h-full min-h-0 rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] overflow-hidden shadow-xs">
+        <EditorToolbar
+          title="JSON Input"
+          badge="Multi-Sample"
+          showUpload={true}
+          showExample={true}
+          showClear={true}
+          showExpand={true}
+          uploadId="upload-json-file"
+          clearId="btn-clear-json"
+          exampleId="btn-load-example"
+          expandId="btn-expand-input"
+        />
+        <SampleManager />
+        <div id="json-input-editor" class="flex-1 min-h-0 overflow-hidden"></div>
+        <div class="border-t border-[var(--color-hairline)] px-3.5 py-2 bg-[var(--color-canvas-subtle)] text-xs sm:text-sm text-[var(--color-mute)] flex items-center justify-between">
+          <span>Up to 20 variations merged automatically</span>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: Code Output (TypeScript or Zod) -->
+      <div id="pane-output" class="hidden lg:flex flex-col h-full min-h-0 rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] overflow-hidden shadow-xs">
+        <EditorToolbar
+          title={isTs ? "TypeScript Definitions" : "Zod 4 Validation Schema"}
+          badge={isTs ? "Strict Types" : "z.object"}
+          showCopy={true}
+          showDownload={false}
+          showExpand={true}
+          copyId={isTs ? "btn-copy-ts" : "btn-copy-zod"}
+          expandId="btn-expand-output"
+        />
+        <div id={isTs ? "ts-output-editor" : "zod-output-editor"} class="flex-1 min-h-0 overflow-hidden"></div>
+        <div class="border-t border-[var(--color-hairline)] px-3.5 py-2 bg-[var(--color-canvas-subtle)] text-xs sm:text-sm text-[var(--color-mute)] flex items-center justify-between">
+          <span>{isTs ? "Deterministic TypeScript compilation ready" : "Zod 4 schema with inferred static types"}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configuration & Detailed Reports -->
+  <div class="space-y-4">
+    {isTs ? <GeneratorOptions /> : <ZodOptionsBar />}
+    <div id="pane-report" class="space-y-4">
+      <InferenceReport />
+      {!isTs && <ValidationResults />}
+    </div>
+  </div>
+</div>

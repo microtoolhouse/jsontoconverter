@@ -1,0 +1,74 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+---
+
+<GuideLayout
+  title={siteSeo.guideJsonToTypescript.title}
+  description={siteSeo.guideJsonToTypescript.description}
+  canonicalUrl={siteSeo.guideJsonToTypescript.canonicalUrl}
+  ogImage={siteSeo.guideJsonToTypescript.ogImage}
+  keywords={siteSeo.guideJsonToTypescript.secondaryKeywords}
+  h1="How to Convert JSON to TypeScript Interfaces & Types"
+  category="TypeScript Architecture"
+  toolUrl="/json-to-typescript/"
+  toolName="JSON to TypeScript Converter"
+>
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Understanding JSON Schema Inference in TypeScript</h2>
+    <p>
+      TypeScript's structural type system excels at modeling JavaScript object shapes. However, consuming third-party REST or GraphQL APIs presents an inherent challenge: documentation is often incomplete, fields appear conditionally, and API responses evolve over time.
+    </p>
+    <p>
+      Converting JSON into TypeScript requires more than mapping primitive values. A robust conversion workflow addresses four critical dimensions:
+    </p>
+    <ul class="list-disc pl-5 space-y-1">
+      <li><strong>Heterogeneity across samples:</strong> Identifying fields that exist on some objects but are omitted in others.</li>
+      <li><strong>Nullable values vs. missing keys:</strong> Correctly assigning <code class="font-mono">| null</code> vs <code class="font-mono">?</code>.</li>
+      <li><strong>Union types:</strong> Modeling fields that hold different primitive types depending on state (e.g. status code as number or string).</li>
+      <li><strong>Recursive nesting:</strong> Extracting nested objects into cleanly named sub-interfaces.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Interfaces vs. Type Aliases: Which Should You Use?</h2>
+    <p>
+      In modern TypeScript, interfaces and type aliases can both describe object shapes. However, their behaviors diverge in subtle ways:
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+      <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-4">
+        <h3 class="font-semibold text-xs text-[var(--color-ink)] font-mono mb-2">Interface Syntax</h3>
+        <pre class="bg-[var(--color-canvas-subtle)] p-3 rounded text-xs font-mono">
+export interface User &#123;
+  id: number;
+  name: string;
+&#125;</pre>
+        <p class="text-xs text-[var(--color-mute)] mt-2">
+          Recommended for API models and libraries due to declaration merging and clean <code class="font-mono">extends</code> semantics.
+        </p>
+      </div>
+
+      <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-4">
+        <h3 class="font-semibold text-xs text-[var(--color-ink)] font-mono mb-2">Type Alias Syntax</h3>
+        <pre class="bg-[var(--color-canvas-subtle)] p-3 rounded text-xs font-mono">
+export type User = &#123;
+  id: number;
+  name: string;
+&#125;;</pre>
+        <p class="text-xs text-[var(--color-mute)] mt-2">
+          Recommended for unions (<code class="font-mono">type Status = 'active' | 'inactive'</code>) and primitive wrappers.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Multi-Sample Inference Best Practices</h2>
+    <p>
+      Never generate TypeScript definitions from a single, idealized API response. In production, users without phone numbers may have that key completely omitted from JSON, while other users have it set to <code class="font-mono">null</code>.
+    </p>
+    <p>
+      By supplying multiple real-world JSON samples to our <a href="/json-to-typescript/" class="text-blue-600 underline">online converter</a>, the inference engine automatically compares field presence, computing exact optionality and nullability flags across your dataset.
+    </p>
+  </section>
+</GuideLayout>

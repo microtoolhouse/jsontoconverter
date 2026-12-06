@@ -1,0 +1,74 @@
+---
+---
+<div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 text-sm">
+  <div class="flex items-center justify-between border-b border-[var(--color-hairline)] pb-3 mb-4">
+    <h3 class="font-semibold text-base text-[var(--color-ink)] flex items-center gap-2">
+      <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+      </svg>
+      CSV &amp; Spreadsheet Formatting Options
+    </h3>
+    <span class="text-xs text-[var(--color-mute)]">RFC 4180 Standard</span>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Delimiter -->
+    <div>
+      <label for="opt-delimiter" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Field Delimiter
+      </label>
+      <select
+        id="opt-delimiter"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      >
+        <option value="," selected>Comma ( , ) – Standard</option>
+        <option value=";">Semicolon ( ; ) – European Excel</option>
+        <option value="&#9;">Tab ( \t ) – TSV</option>
+        <option value="|">Pipe ( | )</option>
+      </select>
+    </div>
+
+    <!-- Line Endings -->
+    <div>
+      <label for="opt-line-ending" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Line Endings
+      </label>
+      <select
+        id="opt-line-ending"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      >
+        <option value="crlf" selected>Windows (CRLF: \r\n)</option>
+        <option value="lf">Unix / macOS (LF: \n)</option>
+      </select>
+    </div>
+
+    <!-- Export Filename -->
+    <div>
+      <label for="opt-filename" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Export Filename
+      </label>
+      <input
+        id="opt-filename"
+        type="text"
+        value="export.csv"
+        placeholder="export.csv"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      />
+    </div>
+
+    <!-- Preview Limit -->
+    <div>
+      <label for="opt-preview-limit" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Table Preview Rows
+      </label>
+      <select
+        id="opt-preview-limit"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      >
+        <option value="25">First 25 records</option>
+        <option value="50" selected>First 50 records</option>
+        <option value="100">First 100 records</option>
+      </select>
+    </div>
+  </div>
+</div>

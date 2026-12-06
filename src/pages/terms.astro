@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/common/Breadcrumbs.astro";
+import { siteConfig } from "../lib/config/site";
+import { siteSeo } from "../data/seo/siteSeo";
+import { createBreadcrumbSchema } from "../lib/seo/schema";
+
+const breadcrumbs = siteSeo.terms.breadcrumbs || [
+  { name: "Home", url: `${siteConfig.siteUrl}/` },
+  { name: "Terms of Service", url: siteSeo.terms.canonicalUrl },
+];
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@graph": [createBreadcrumbSchema(breadcrumbs, siteSeo.terms.canonicalUrl)].filter(Boolean),
+};
+---
+
+<BaseLayout
+  title={siteSeo.terms.title}
+  description={siteSeo.terms.description}
+  canonicalUrl={siteSeo.terms.canonicalUrl}
+  ogImage={siteSeo.terms.ogImage}
+  schemaJson={schemaData}
+>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 py-16">
+    <Breadcrumbs items={breadcrumbs} class="mb-6" />
+
+    <header class="mb-8 pb-6 border-b border-[var(--color-hairline)]">
+      <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+        Terms of Use
+      </span>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-ink)]">
+        Terms of Service
+      </h1>
+      <p class="mt-2 text-sm text-[var(--color-mute)]">
+        Effective Date: November 19, 2026
+      </p>
+    </header>
+
+    <div class="prose dark:prose-invert max-w-none text-sm sm:text-base text-[var(--color-body)] leading-relaxed space-y-6">
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">1. Acceptance of Terms</h2>
+        <p>
+          By accessing and using <strong>{siteConfig.name}</strong> ({siteConfig.domain}), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the website.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">2. Description of Service</h2>
+        <p>
+          {siteConfig.name} provides free, client-side developer utilities designed to convert JSON into TypeScript code, Zod schemas, and CSV spreadsheet files. The service is provided "as is" and "as available" without warranties of any kind.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">3. User Responsibility &amp; Disclaimers</h2>
+        <p>
+          While our conversion engines are tested for accuracy, you are solely responsible for reviewing and verifying generated TypeScript types, Zod schemas, or CSV files before deploying them to production environments. We are not liable for any bugs, data loss, or system disruptions resulting from the use of generated code.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">4. Prohibited Uses</h2>
+        <p>
+          You agree not to misuse the website, attempt to disrupt browser client functionality, or automate access in ways that degrade availability for other users.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">5. Modifications</h2>
+        <p>
+          We reserve the right to modify or update these terms at any time. Continued use of the website constitutes acceptance of updated terms.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

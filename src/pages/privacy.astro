@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/common/Breadcrumbs.astro";
+import { siteConfig } from "../lib/config/site";
+import { siteSeo } from "../data/seo/siteSeo";
+import { createBreadcrumbSchema } from "../lib/seo/schema";
+
+const breadcrumbs = siteSeo.privacy.breadcrumbs || [
+  { name: "Home", url: `${siteConfig.siteUrl}/` },
+  { name: "Privacy Policy", url: siteSeo.privacy.canonicalUrl },
+];
+
+const schemaData = {
+  "@context": "https://schema.org",
+  "@graph": [createBreadcrumbSchema(breadcrumbs, siteSeo.privacy.canonicalUrl)].filter(Boolean),
+};
+---
+
+<BaseLayout
+  title={siteSeo.privacy.title}
+  description={siteSeo.privacy.description}
+  canonicalUrl={siteSeo.privacy.canonicalUrl}
+  ogImage={siteSeo.privacy.ogImage}
+  schemaJson={schemaData}
+>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 py-16">
+    <Breadcrumbs items={breadcrumbs} class="mb-6" />
+
+    <header class="mb-8 pb-6 border-b border-[var(--color-hairline)]">
+      <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+        Zero Data Collection Guarantee
+      </span>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-ink)]">
+        Privacy Policy
+      </h1>
+      <p class="mt-2 text-sm text-[var(--color-mute)]">
+        Effective Date: November 19, 2026
+      </p>
+    </header>
+
+    <div class="prose dark:prose-invert max-w-none text-sm sm:text-base text-[var(--color-body)] leading-relaxed space-y-6">
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">1. Local In-Browser Processing</h2>
+        <p>
+          At <strong>{siteConfig.name}</strong> ({siteConfig.domain}), we believe your data belongs exclusively to you. Every conversion operation—including JSON parsing, schema inference, TypeScript generation, Zod schema compilation, and CSV export—runs locally inside your web browser via client-side JavaScript and Web Workers.
+        </p>
+        <p>
+          <strong>No JSON data, file contents, or API responses you paste or upload are ever transmitted across the network, stored on servers, or logged in any database.</strong>
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">2. Information We Do Not Collect</h2>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>We do not require user accounts, passwords, or logins.</li>
+          <li>We do not store or transmit your JSON payloads.</li>
+          <li>We do not record keystrokes or clipboard contents.</li>
+          <li>We do not collect personal identifying information (PII).</li>
+        </ul>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">3. Browser Local Storage</h2>
+        <p>
+          We use browser <code class="font-mono">localStorage</code> strictly to remember your preferred UI color theme (Light or Dark). No user data or JSON strings are persisted in your browser's persistent storage.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">4. Third-Party Advertising &amp; Cookies</h2>
+        <p>
+          When enabled, third-party advertising partners such as Google AdSense may use cookies or web beacons to serve ads based on prior visits to this or other websites. Users may opt out of personalized advertising by visiting Google's Ads Settings.
+        </p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-lg font-bold text-[var(--color-ink)]">5. Contact Information</h2>
+        <p>
+          If you have questions regarding this Privacy Policy, contact us at: <a href={`mailto:${siteConfig.contactEmail}`} class="text-blue-600 underline">{siteConfig.contactEmail}</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

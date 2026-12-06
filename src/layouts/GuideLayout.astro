@@ -1,0 +1,114 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import AdSlot from "../components/ads/AdSlot.astro";
+import Breadcrumbs from "../components/common/Breadcrumbs.astro";
+import { siteConfig } from "../lib/config/site";
+import {
+  createTechArticleSchema,
+  createBreadcrumbSchema,
+} from "../lib/seo/schema";
+
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  category: string;
+  publishedDate?: string;
+  modifiedDate?: string;
+  toolUrl?: string;
+  toolName?: string;
+  ogImage?: {
+    url: string;
+    width?: number;
+    height?: number;
+    alt?: string;
+  };
+  keywords?: string[];
+  canonicalUrl?: string;
+}
+
+const {
+  title,
+  description,
+  h1,
+  category,
+  publishedDate = "2026-11-20T00:00:00+00:00",
+  modifiedDate = "2026-11-26T00:00:00+00:00",
+  toolUrl,
+  toolName,
+  ogImage,
+  keywords = [],
+  canonicalUrl,
+} = Astro.props;
+
+const canonical = canonicalUrl || `${siteConfig.siteUrl}${Astro.url.pathname}`;
+
+const breadcrumbs = [
+  { name: "Home", url: `${siteConfig.siteUrl}/` },
+  { name: "Guides", url: `${siteConfig.siteUrl}/#guides` },
+  { name: h1, url: canonical },
+];
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    createTechArticleSchema({
+      headline: h1,
+      description: description,
+      url: canonical,
+      datePublished: publishedDate,
+      dateModified: modifiedDate,
+    }),
+    createBreadcrumbSchema(breadcrumbs, canonical),
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl={canonical}
+  type="article"
+  ogImage={ogImage}
+  keywords={keywords}
+  schemaJson={articleSchema}
+>
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 py-12">
+    <!-- Breadcrumb Navigation -->
+    <Breadcrumbs items={breadcrumbs} class="mb-6" />
+
+    <!-- Header -->
+    <header class="mb-10 pb-8 border-b border-[var(--color-hairline)]">
+      <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+        {category}
+      </span>
+      <h1 class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-ink)]">
+        {h1}
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-[var(--color-body)] leading-relaxed">
+        {description}
+      </p>
+
+      {toolUrl && toolName && (
+        <div class="mt-6">
+          <a
+            href={toolUrl}
+            class="inline-flex items-center gap-2 rounded-[6px] bg-[var(--color-ink)] px-4 py-2 text-xs font-semibold text-[var(--color-canvas)] shadow-xs hover:opacity-90 transition-opacity"
+          >
+            Try {toolName} &rarr;
+          </a>
+        </div>
+      )}
+    </header>
+
+    <!-- Main Content -->
+    <article class="prose dark:prose-invert max-w-none text-sm text-[var(--color-body)] leading-relaxed space-y-6">
+      <slot />
+    </article>
+
+    <!-- Bottom AdSlot -->
+    <div class="mt-12">
+      <AdSlot slotId="guide-bottom-slot" />
+    </div>
+  </div>
+</BaseLayout>

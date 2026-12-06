@@ -1,0 +1,58 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  badge: string;
+  icon: string;
+  features: string[];
+}
+
+const { title, description, href, badge, icon, features } = Astro.props;
+---
+
+<a
+  href={href}
+  class="group relative flex flex-col justify-between rounded-[12px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 transition-all hover:border-blue-500 hover:shadow-lg"
+>
+  <div>
+    <!-- Header: Icon & Badge -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex h-11 w-11 items-center justify-center rounded-[8px] bg-white border border-[var(--color-hairline)] text-blue-600 font-mono font-bold text-base shadow-xs">
+        {icon}
+      </div>
+      <span class="rounded-full border border-[var(--color-hairline)] bg-[var(--color-canvas-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-body)]">
+        {badge}
+      </span>
+    </div>
+
+    <!-- Title & Description -->
+    <h3 class="text-lg font-bold tracking-tight text-[var(--color-ink)] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex items-center gap-1.5">
+      {title}
+      <svg class="h-4 w-4 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+      </svg>
+    </h3>
+    <p class="mt-2.5 text-sm text-[var(--color-body)] leading-relaxed">
+      {description}
+    </p>
+
+    <!-- Key Features List -->
+    <ul class="mt-5 space-y-2 text-xs sm:text-sm text-[var(--color-body)]">
+      {features.map((feature) => (
+        <li class="flex items-center gap-2">
+          <span class="text-blue-600 dark:text-blue-400 font-bold">✓</span>
+          <span>{feature}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Bottom CTA: Blue Background Button -->
+  <div class="mt-6 pt-4 border-t border-[var(--color-hairline)]">
+    <div class="w-full py-2.5 px-4 rounded-[8px] bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all shadow-xs flex items-center justify-center gap-2 group-hover:bg-blue-700">
+      <span>Open Tool</span>
+      <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+    </div>
+  </div>
+</a>

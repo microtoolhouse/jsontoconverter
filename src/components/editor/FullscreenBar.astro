@@ -1,0 +1,69 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div
+  id="fullscreen-exit-bar"
+  class="hidden items-center justify-between gap-3 mb-3 pb-3 border-b border-[var(--color-hairline)] shrink-0"
+>
+  <div class="flex items-center gap-3 flex-wrap">
+    <span class="font-semibold text-sm sm:text-base text-[var(--color-ink)] flex items-center gap-2">
+      <span class="h-2 w-2 rounded-full bg-blue-500"></span>
+      {title}
+    </span>
+
+    <!-- Desktop Split / Focus View Controls -->
+    <div
+      class="hidden lg:inline-flex items-center gap-1 rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-subtle)] p-0.5 text-xs"
+      role="group"
+      aria-label="Fullscreen pane layout"
+    >
+      <button
+        type="button"
+        data-fs-view="split"
+        class="fs-view-btn px-2.5 py-1 rounded-[4px] bg-[var(--color-canvas-elevated)] text-[var(--color-ink)] font-semibold shadow-xs transition-all"
+      >
+        Split View
+      </button>
+      <button
+        type="button"
+        data-fs-view="input"
+        class="fs-view-btn px-2.5 py-1 rounded-[4px] text-[var(--color-mute)] hover:text-[var(--color-ink)] font-medium transition-all"
+      >
+        Input Only
+      </button>
+      <button
+        type="button"
+        data-fs-view="output"
+        class="fs-view-btn px-2.5 py-1 rounded-[4px] text-[var(--color-mute)] hover:text-[var(--color-ink)] font-medium transition-all"
+      >
+        Output Only
+      </button>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-[var(--color-mute)]">
+      Press
+      <kbd class="px-1.5 py-0.5 rounded border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] font-mono text-[11px] font-semibold text-[var(--color-ink)] shadow-2xs">
+        Esc
+      </kbd>
+      to exit full screen
+    </span>
+
+    <button
+      id="btn-exit-fullscreen"
+      type="button"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[var(--color-ink)] text-[var(--color-canvas)] hover:opacity-90 transition-opacity font-medium text-xs sm:text-sm shadow-xs"
+    >
+      <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+      Exit Fullscreen
+    </button>
+  </div>
+</div>

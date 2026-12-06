@@ -1,0 +1,77 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+---
+
+<GuideLayout
+  title={siteSeo.guideOptionalVsNullable.title}
+  description={siteSeo.guideOptionalVsNullable.description}
+  canonicalUrl={siteSeo.guideOptionalVsNullable.canonicalUrl}
+  ogImage={siteSeo.guideOptionalVsNullable.ogImage}
+  keywords={siteSeo.guideOptionalVsNullable.secondaryKeywords}
+  h1="Optional vs Nullable in TypeScript and Zod Explained"
+  category="TypeScript Architecture"
+  toolUrl="/json-to-typescript/"
+  toolName="JSON to TypeScript Converter"
+>
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Undefined vs. Null in JavaScript &amp; JSON</h2>
+    <p>
+      In JavaScript and TypeScript, <code class="font-mono">undefined</code> and <code class="font-mono">null</code> both represent the absence of a value, but they convey completely different semantic meanings in JSON API contracts:
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+      <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-4 text-xs">
+        <h3 class="font-semibold text-[var(--color-ink)] font-mono mb-2">Optional (Missing Key)</h3>
+        <p class="text-[var(--color-body)] leading-relaxed">
+          The property is not provided on the object at all. In JSON serialization, properties with <code class="font-mono">undefined</code> values are omitted entirely.
+        </p>
+        <div class="mt-3 p-2 bg-[var(--color-canvas-subtle)] rounded font-mono text-[11px]">
+          &#123; "id": 1, "name": "Ranjan" &#125;
+        </div>
+      </div>
+
+      <div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-4 text-xs">
+        <h3 class="font-semibold text-[var(--color-ink)] font-mono mb-2">Nullable (Explicit Null)</h3>
+        <p class="text-[var(--color-body)] leading-relaxed">
+          The property exists on the object, but its value has been intentionally set to the literal JSON <code class="font-mono">null</code>.
+        </p>
+        <div class="mt-3 p-2 bg-[var(--color-canvas-subtle)] rounded font-mono text-[11px]">
+          &#123; "id": 1, "name": "Ranjan", "bio": null &#125;
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">How to Represent Each in TypeScript</h2>
+    <p>
+      TypeScript provides distinct syntax for these two conditions:
+    </p>
+    <ul class="list-disc pl-5 space-y-2 text-xs">
+      <li><strong>Required &amp; Non-null:</strong> <code class="font-mono">email: string;</code> (must exist, must be string)</li>
+      <li><strong>Optional:</strong> <code class="font-mono">email?: string;</code> (can be omitted or string, equivalent to <code class="font-mono">string | undefined</code>)</li>
+      <li><strong>Nullable:</strong> <code class="font-mono">email: string | null;</code> (must be present on the object, value can be null or string)</li>
+      <li><strong>Both Optional &amp; Nullable:</strong> <code class="font-mono">email?: string | null;</code> (can be omitted, or can be explicit null, or can be string)</li>
+    </ul>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">How to Represent Each in Zod</h2>
+    <p>
+      In Zod schemas, modifiers are chained explicitly to match the required semantics:
+    </p>
+    <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[6px] text-xs font-mono overflow-x-auto border border-[var(--color-hairline)]">
+import &#123; z &#125; from "zod";
+
+const ExampleSchema = z.object(&#123;
+  // 1. Optional only
+  phone: z.string().optional(),
+
+  // 2. Nullable only
+  bio: z.string().nullable(),
+
+  // 3. Both Optional AND Nullable
+  website: z.string().url().nullable().optional(),
+&#125;);</pre>
+  </section>
+</GuideLayout>

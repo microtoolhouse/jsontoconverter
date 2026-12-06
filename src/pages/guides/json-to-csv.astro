@@ -1,0 +1,56 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+---
+
+<GuideLayout
+  title={siteSeo.guideJsonToCsv.title}
+  description={siteSeo.guideJsonToCsv.description}
+  canonicalUrl={siteSeo.guideJsonToCsv.canonicalUrl}
+  ogImage={siteSeo.guideJsonToCsv.ogImage}
+  keywords={siteSeo.guideJsonToCsv.secondaryKeywords}
+  h1="JSON to CSV Conversion: Flattening, Excel & Security"
+  category="Data Engineering & Spreadsheets"
+  toolUrl="/json-to-csv/"
+  toolName="JSON to CSV Converter"
+>
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">The Challenge of Non-Tabular JSON Data</h2>
+    <p>
+      JSON is inherently hierarchical, allowing arbitrarily nested objects and arrays. In contrast, CSV (Comma-Separated Values) is strictly a flat two-dimensional grid of rows and columns.
+    </p>
+    <p>
+      Converting JSON to CSV requires resolving two primary architectural questions:
+    </p>
+    <ol class="list-decimal pl-5 space-y-2 text-xs">
+      <li><strong>Nested Objects:</strong> Should child properties be flattened into composite headers using dot notation (<code class="font-mono">address.city</code>) or retained as serialized JSON strings?</li>
+      <li><strong>Nested Arrays:</strong> How should arrays be represented? Expanding arrays into separate rows multiplies total row counts unpredictably. Retaining arrays as compact JSON strings (<code class="font-mono">["tag1", "tag2"]</code>) preserves a 1:1 row relationship with the source records.</li>
+    </ol>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Spreadsheet Formula Injection (CSV Injection)</h2>
+    <p>
+      Many developers are unaware that CSV files pose security vulnerabilities when opened in spreadsheet software like Microsoft Excel, LibreOffice, or Google Sheets.
+    </p>
+    <div class="rounded-[8px] border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 text-xs text-amber-900 dark:text-amber-200">
+      <h3 class="font-bold mb-1">How Attackers Exploit Unsanitized CSV Files</h3>
+      <p class="leading-relaxed">
+        If a user input begins with characters like <code class="font-mono">=</code>, <code class="font-mono">+</code>, <code class="font-mono">-</code>, or <code class="font-mono">@</code>, spreadsheet applications automatically interpret that cell as an executable formula (e.g. <code class="font-mono">=cmd|'/C calc'!A0</code>). This can execute shell commands or exfiltrate private sheet data via web requests.
+      </p>
+    </div>
+    <p>
+      Our <a href="/json-to-csv/" class="text-blue-600 underline">JSON to CSV Converter</a> defends against this by default. It prepends a single quote (<code class="font-mono">'</code>) to dangerous strings, forcing spreadsheets to treat them as inert text, while carefully preserving legitimate negative and positive numbers.
+    </p>
+  </section>
+
+  <section class="space-y-4">
+    <h2 class="text-xl font-bold text-[var(--color-ink)]">Microsoft Excel and the UTF-8 BOM</h2>
+    <p>
+      By default, Microsoft Excel on Windows assumes CSV files are encoded in the operating system's legacy ANSI code page. When opening standard UTF-8 files containing international characters, accents, or emojis, Excel renders them as garbled text (mojibake).
+    </p>
+    <p>
+      Enabling the <strong>UTF-8 BOM</strong> (Byte Order Mark, <code class="font-mono">\uFEFF</code>) prepends three magic bytes to the start of the file, explicitly signaling to Excel that the contents are encoded in standard UTF-8.
+    </p>
+  </section>
+</GuideLayout>

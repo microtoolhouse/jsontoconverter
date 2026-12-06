@@ -1,0 +1,70 @@
+---
+---
+<div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 text-sm">
+  <div class="flex items-center justify-between border-b border-[var(--color-hairline)] pb-3 mb-4">
+    <h3 class="font-semibold text-base text-[var(--color-ink)] flex items-center gap-2">
+      <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      Zod 4 Schema Options
+    </h3>
+    <span class="rounded bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-xs font-mono font-medium">
+      Zod 4 Compatible
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- Root Name -->
+    <div>
+      <label for="opt-root-name" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Root Schema Base Name
+      </label>
+      <input
+        id="opt-root-name"
+        type="text"
+        value="User"
+        placeholder="User"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)] font-mono"
+      />
+      <span class="mt-1 block text-xs text-[var(--color-mute)]">Emits <code class="font-mono">UserSchema</code> and type <code class="font-mono">User</code></span>
+    </div>
+
+    <!-- Strictness -->
+    <div>
+      <label for="opt-strictness" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Object Strictness Mode
+      </label>
+      <select
+        id="opt-strictness"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      >
+        <option value="strip" selected>Strip Unrecognized Keys (Default)</option>
+        <option value="strict">Strict (.strict() – Disallows Unknown Keys)</option>
+        <option value="passthrough">Passthrough (.passthrough() – Preserves Extra Keys)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mt-4 pt-3.5 border-t border-[var(--color-hairline)] flex flex-wrap items-center gap-6">
+    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+      <input
+        id="opt-export"
+        type="checkbox"
+        checked
+        class="h-4 w-4 rounded border-[var(--color-hairline)] text-[var(--color-ink)] focus:ring-0"
+      />
+      <span class="text-sm text-[var(--color-body)]">Export Schema (<code class="text-xs">export const ...</code>)</span>
+    </label>
+
+    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+      <input
+        id="opt-generate-type"
+        type="checkbox"
+        checked
+        class="h-4 w-4 rounded border-[var(--color-hairline)] text-[var(--color-ink)] focus:ring-0"
+      />
+      <span class="text-sm text-[var(--color-body)]">Generate Inferred TypeScript Type (<code class="text-xs">z.infer&lt;typeof ...&gt;</code>)</span>
+    </label>
+  </div>
+</div>

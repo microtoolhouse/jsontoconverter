@@ -1,0 +1,138 @@
+---
+import EditorToolbar from "../editor/EditorToolbar.astro";
+import MobileEditorTabs from "../editor/MobileEditorTabs.astro";
+import FullscreenBar from "../editor/FullscreenBar.astro";
+import CsvTablePreview from "./CsvTablePreview.astro";
+import CsvOptions from "./CsvOptions.astro";
+import CsvStatistics from "./CsvStatistics.astro";
+import CsvToggleOptions from "./CsvToggleOptions.astro";
+---
+
+<div class="w-full space-y-5">
+  <!-- Formatting Options on Top -->
+  <CsvOptions />
+
+  <!-- Expandable Dual-Pane Workspace -->
+  <div id="workspace-fullscreen-container" class="w-full">
+    <FullscreenBar title="JSON to CSV Converter" />
+
+    <!-- Mobile Tab Switcher -->
+    <MobileEditorTabs
+      tabs={[
+        { id: "tab-input", label: "JSON Input", active: true },
+        { id: "tab-preview", label: "Table Preview" },
+        { id: "tab-raw", label: "Raw CSV" },
+      ]}
+    />
+
+    <!-- Main Dual-Pane Workspace (30% taller input/output space) -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[680px] lg:h-[780px] mb-6">
+      <!-- LEFT PANE: JSON Input -->
+      <div id="pane-csv-input" class="flex flex-col h-full min-h-0 rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] overflow-hidden shadow-xs">
+        <EditorToolbar
+          title="JSON Input"
+          showUpload={true}
+          showExample={true}
+          showClear={true}
+          showExpand={true}
+          uploadId="upload-csv-json-file"
+          clearId="btn-clear-csv-json"
+          exampleId="btn-example-csv-json"
+          expandId="btn-expand-csv-input"
+        />
+        <div id="json-csv-input-editor" class="flex-1 min-h-0 overflow-hidden"></div>
+        <div class="border-t border-[var(--color-hairline)] px-3.5 py-2 bg-[var(--color-canvas-subtle)] text-xs sm:text-sm text-[var(--color-mute)] flex items-center justify-between">
+          <span>Accepts objects, arrays, and primitive lists (up to 5 MB)</span>
+          <span>Local Execution</span>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE: CSV Output (Table Preview or Raw Text) -->
+      <div id="pane-csv-output" class="hidden lg:flex flex-col h-full min-h-0 rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] overflow-hidden shadow-xs">
+        <!-- Custom CSV Toolbar with View Toggles -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-hairline)] bg-[var(--color-canvas-subtle)] px-3 py-2 text-sm">
+          <!-- View Toggle Pills -->
+          <div class="flex items-center gap-1 bg-[var(--color-canvas)] p-0.5 rounded-[6px] border border-[var(--color-hairline)]">
+            <button
+              id="btn-view-preview"
+              type="button"
+              class="px-2.5 py-1 rounded-[4px] bg-[var(--color-canvas-elevated)] font-semibold text-[var(--color-ink)] shadow-xs transition-all text-xs whitespace-nowrap"
+            >
+              Table Preview
+            </button>
+            <button
+              id="btn-view-raw"
+              type="button"
+              class="px-2.5 py-1 rounded-[4px] text-[var(--color-mute)] hover:text-[var(--color-ink)] transition-all text-xs font-medium whitespace-nowrap"
+            >
+              Raw CSV
+            </button>
+          </div>
+
+          <!-- Export & Expand Actions -->
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-copy-csv"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] text-[var(--color-body)] hover:text-[var(--color-ink)] hover:border-[var(--color-mute)] transition-all font-medium text-xs whitespace-nowrap"
+              title="Copy CSV to Clipboard"
+            >
+              <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy
+            </button>
+
+            <button
+              id="btn-download-csv"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] bg-[var(--color-ink)] text-[var(--color-canvas)] hover:opacity-90 transition-opacity font-medium text-xs shadow-sm whitespace-nowrap"
+              title="Download CSV File"
+            >
+              <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download CSV
+            </button>
+
+            <button
+              id="btn-expand-csv-output"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] text-[var(--color-body)] hover:text-[var(--color-ink)] hover:border-[var(--color-mute)] transition-all font-medium text-xs whitespace-nowrap"
+              title="Expand to Full Screen (Esc to exit)"
+              aria-expanded="false"
+            >
+              <svg data-expand-icon="enter" class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <svg data-expand-icon="exit" class="h-3.5 w-3.5 hidden shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4H4m0 5l5-5m6 5V4h5m-5 5l5-5M9 15v5H4m5-5l-5 5m11-5v5h5m-5-5l5 5" />
+              </svg>
+              <span data-expand-label>Expand View</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- View Containers -->
+        <div id="pane-csv-table" class="flex-1 min-h-0 overflow-hidden">
+          <CsvTablePreview />
+        </div>
+
+        <div id="pane-csv-raw" class="flex-1 min-h-0 overflow-hidden hidden">
+          <div id="csv-raw-output-editor" class="h-full"></div>
+        </div>
+
+        <div class="border-t border-[var(--color-hairline)] px-3.5 py-2 bg-[var(--color-canvas-subtle)] text-xs sm:text-sm text-[var(--color-mute)] flex items-center justify-between">
+          <span>RFC 4180 standard spreadsheet export</span>
+          <span>Excel &amp; Google Sheets Ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics & Advanced Formatting Toggles -->
+  <div class="space-y-4">
+    <CsvStatistics />
+    <CsvToggleOptions />
+  </div>
+</div>

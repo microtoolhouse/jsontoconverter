@@ -1,0 +1,170 @@
+---
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+
+const toolLinks = [
+  { label: "JSON to TypeScript", href: "/json-to-typescript/" },
+  { label: "JSON to Zod", href: "/json-to-zod/" },
+  { label: "JSON to CSV", href: "/json-to-csv/" },
+];
+
+const pageLinks = [
+  { label: "About Us", href: "/about/" },
+  { label: "Contact Us", href: "/contact/" },
+  { label: "Privacy Policy", href: "/privacy/" },
+  { label: "Terms & Conditions", href: "/terms/" },
+];
+
+const allNavItems = [...toolLinks, ...pageLinks];
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-[var(--color-hairline)] bg-[var(--color-canvas)]/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <!-- Brand Logo -->
+    <a href="/" class="flex items-center gap-2.5 group transition-opacity hover:opacity-85 shrink-0">
+      <img
+        src="/favicon.svg"
+        alt="JSON to Converter Logo"
+        class="h-8 w-8 rounded-[6px] shadow-xs"
+        width="32"
+        height="32"
+      />
+      <div class="flex flex-col leading-tight">
+        <span class="font-bold text-base sm:text-lg tracking-tight text-[var(--color-ink)]">
+          JSON to Converter
+        </span>
+        <span class="hidden sm:block text-[11px] font-medium text-[var(--color-mute)] tracking-normal">
+          Your JSON, any format, in seconds.
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="hidden xl:flex items-center gap-1.5" aria-label="Main Navigation">
+      {allNavItems.map((item) => {
+        const isActive = currentPath === item.href || (item.href !== "/" && currentPath.startsWith(item.href));
+        return (
+          <a
+            href={item.href}
+            class={`px-3 py-1.5 text-sm font-medium rounded-[6px] transition-colors ${
+              isActive
+                ? "bg-[var(--color-hairline)] text-[var(--color-ink)] font-semibold"
+                : "text-[var(--color-body)] hover:text-[var(--color-ink)] hover:bg-[var(--color-canvas-subtle)]"
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Mid-screen Navigation (Laptops: Tools + Dropdown/Key Links) -->
+    <nav class="hidden md:flex xl:hidden items-center gap-1" aria-label="Laptop Navigation">
+      {toolLinks.map((item) => {
+        const isActive = currentPath === item.href || (item.href !== "/" && currentPath.startsWith(item.href));
+        return (
+          <a
+            href={item.href}
+            class={`px-2.5 py-1.5 text-xs lg:text-sm font-medium rounded-[6px] transition-colors ${
+              isActive
+                ? "bg-[var(--color-hairline)] text-[var(--color-ink)] font-semibold"
+                : "text-[var(--color-body)] hover:text-[var(--color-ink)] hover:bg-[var(--color-canvas-subtle)]"
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+      <a
+        href="/about/"
+        class="px-2.5 py-1.5 text-xs lg:text-sm font-medium text-[var(--color-body)] hover:text-[var(--color-ink)]"
+      >
+        About Us
+      </a>
+      <a
+        href="/contact/"
+        class="px-2.5 py-1.5 text-xs lg:text-sm font-medium text-[var(--color-body)] hover:text-[var(--color-ink)]"
+      >
+        Contact
+      </a>
+      <a
+        href="/privacy/"
+        class="px-2.5 py-1.5 text-xs lg:text-sm font-medium text-[var(--color-body)] hover:text-[var(--color-ink)]"
+      >
+        Privacy
+      </a>
+      <a
+        href="/terms/"
+        class="px-2.5 py-1.5 text-xs lg:text-sm font-medium text-[var(--color-body)] hover:text-[var(--color-ink)]"
+      >
+        Terms
+      </a>
+    </nav>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Dark / Light Theme Toggle -->
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        aria-label="Toggle color theme"
+        class="flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] text-[var(--color-body)] transition-colors hover:text-[var(--color-ink)] hover:border-[var(--color-mute)]"
+      >
+        <svg id="sun-icon" class="hidden dark:block h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg id="moon-icon" class="block dark:hidden h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Toggle mobile menu"
+        class="flex md:hidden h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] text-[var(--color-body)] hover:text-[var(--color-ink)]"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] px-4 py-3 space-y-1">
+    <div class="text-[11px] font-semibold text-[var(--color-mute)] uppercase tracking-wider px-3 py-1">Developer Tools</div>
+    {toolLinks.map((item) => (
+      <a
+        href={item.href}
+        class="block px-3 py-2 text-sm font-medium rounded-[6px] text-[var(--color-body)] hover:text-[var(--color-ink)] hover:bg-[var(--color-canvas-subtle)]"
+      >
+        {item.label}
+      </a>
+    ))}
+    <div class="border-t border-[var(--color-hairline)] my-2"></div>
+    <div class="text-[11px] font-semibold text-[var(--color-mute)] uppercase tracking-wider px-3 py-1">Company &amp; Legal</div>
+    {pageLinks.map((item) => (
+      <a
+        href={item.href}
+        class="block px-3 py-2 text-sm font-medium rounded-[6px] text-[var(--color-body)] hover:text-[var(--color-ink)] hover:bg-[var(--color-canvas-subtle)]"
+      >
+        {item.label}
+      </a>
+    ))}
+  </div>
+</header>
+
+<script>
+  const mobileBtn = document.getElementById("mobile-menu-btn");
+  const mobileMenu = document.getElementById("mobile-menu");
+  if (mobileBtn && mobileMenu) {
+    mobileBtn.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+  }
+</script>

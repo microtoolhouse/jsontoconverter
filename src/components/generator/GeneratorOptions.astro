@@ -1,0 +1,79 @@
+---
+---
+<div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 text-sm">
+  <div class="flex items-center justify-between border-b border-[var(--color-hairline)] pb-3 mb-4">
+    <h3 class="font-semibold text-base text-[var(--color-ink)] flex items-center gap-2">
+      <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      TypeScript Emission Options
+    </h3>
+    <span class="text-xs text-[var(--color-mute)]">Deterministic Emitter</span>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <!-- Root Name -->
+    <div>
+      <label for="opt-root-name" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Root Type / Interface Name
+      </label>
+      <input
+        id="opt-root-name"
+        type="text"
+        value="User"
+        placeholder="User"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)] font-mono"
+      />
+    </div>
+
+    <!-- Declaration Type -->
+    <div>
+      <label for="opt-decl-type" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Declaration Format
+      </label>
+      <select
+        id="opt-decl-type"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      >
+        <option value="interface" selected>interface User &#123; ... &#125;</option>
+        <option value="type">type User = &#123; ... &#125;</option>
+      </select>
+    </div>
+
+    <!-- Unknown vs Any Fallback -->
+    <div>
+      <label for="opt-unknown" class="block font-medium text-sm text-[var(--color-ink)] mb-1.5">
+        Fallback for Empty Arrays &amp; Values
+      </label>
+      <select
+        id="opt-unknown"
+        class="w-full rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] px-3 py-2 text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)]"
+      >
+        <option value="unknown" selected>unknown[] (Type-Safe)</option>
+        <option value="any">any[] (Permissive)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mt-4 pt-3.5 border-t border-[var(--color-hairline)] flex flex-wrap items-center gap-6">
+    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+      <input
+        id="opt-export"
+        type="checkbox"
+        checked
+        class="h-4 w-4 rounded border-[var(--color-hairline)] text-[var(--color-ink)] focus:ring-0"
+      />
+      <span class="text-sm text-[var(--color-body)]">Export Declarations (<code class="text-xs">export interface ...</code>)</span>
+    </label>
+
+    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+      <input
+        id="opt-readonly"
+        type="checkbox"
+        class="h-4 w-4 rounded border-[var(--color-hairline)] text-[var(--color-ink)] focus:ring-0"
+      />
+      <span class="text-sm text-[var(--color-body)]">Readonly Properties (<code class="text-xs">readonly prop: ...</code>)</span>
+    </label>
+  </div>
+</div>

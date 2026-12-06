@@ -1,0 +1,196 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import GeneratorWorkspace from "../../components/generator/GeneratorWorkspace.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+
+const faqs = [
+  {
+    question: "What is the difference between TypeScript interface and type alias when generating types?",
+    answer: "TypeScript interfaces ('interface User { ... }') are idiomatic for declaring object contracts, support declaration merging, and can be extended cleanly via 'extends'. Type aliases ('type User = { ... }') are more flexible, supporting union types, primitive aliases, tuple types, and mapped types. Both compile away completely at runtime with zero overhead. Our generator supports both declaration formats with a single toggle, allowing you to match your project's ESLint or team architecture conventions.",
+  },
+  {
+    question: "How does the converter handle nested JSON objects and generate sub-type names?",
+    answer: "When encountering child objects, the engine recursively generates discrete, top-level interfaces rather than unwieldy inline definitions. Sub-type names are created by combining parent names with child property keys in PascalCase (e.g., a 'profile' object inside 'User' becomes 'UserProfile'). If you prefer inline types, you can toggle the 'Inline Nested Objects' option to keep child objects inside the parent interface.",
+  },
+  {
+    question: "How are heterogeneous or mixed-type arrays typed in TypeScript?",
+    answer: "When a JSON array contains elements of varying types (for example, '[1, \"active\", true]'), the inference engine analyzes each member and synthesizes a union element type: '(number | string | boolean)[]'. If array items are varied objects, the engine merges their property sets and marks diverging keys as optional.",
+  },
+  {
+    question: "What happens when a JSON field contains null in an API response?",
+    answer: "If a property has a 'null' value across all samples, it is typed as 'null' (or 'unknown | null'). If a property contains a string in some samples and null in others, our engine infers 'string | null;'. Furthermore, if the property is completely absent in some samples and null in others, it generates 'string | null | undefined;' (or 'prop?: string | null;'), providing mathematically precise type safety.",
+  },
+  {
+    question: "How does the converter handle empty arrays ([]) where item types cannot be determined?",
+    answer: "When an array is empty ('[]'), JSON provides zero runtime type information about future elements. In this situation, our generator defaults to 'unknown[]', adhering to TypeScript strict-mode best practices. You can also configure the fallback option to emit 'any[]' if your project requires permissive prototyping.",
+  },
+  {
+    question: "Can this tool generate types for root-level JSON arrays?",
+    answer: "Yes. Many REST APIs return a root array of objects rather than a wrapping object. When a root array is provided, our converter generates the singular item interface (e.g., 'interface UserItem { ... }') and types the root export as an array alias: 'export type Root = UserItem[];' (or 'export interface Root extends Array<UserItem> {}').",
+  },
+  {
+    question: "How does the converter avoid duplicate interface names when multiple objects share key names?",
+    answer: "The generator utilizes an internal TypeNameRegistry. If two unrelated sub-objects share the key 'settings', the registry detects the collision and automatically contextualizes the second identifier (e.g., 'UserSettings' vs 'SystemSettings' or 'Settings2'), ensuring zero duplicate identifier compilation errors.",
+  },
+  {
+    question: "Why does the generator use string instead of Date for timestamps and ISO strings?",
+    answer: "JSON specification has no native Date literal—all dates are serialized as ISO-8601 strings (e.g., '2026-11-20T10:00:00Z'). Inferring 'Date' directly would cause runtime type crashes because 'JSON.parse()' produces strings, not Date instances. Therefore, dates are typed as 'string', while the inference report highlights ISO format recognition.",
+  },
+  {
+    question: "How can I integrate the generated TypeScript interfaces with Fetch, Axios, or React Query?",
+    answer: "Simply copy the generated interfaces into your frontend project's types directory (e.g. 'src/types/api.ts'). You can then annotate network requests directly: 'const response = await fetch(\"/api/users\"); const data: User[] = await response.json();' or in Axios: 'const { data } = await axios.get<User>(\"/api/user\");'. With TanStack Query: 'useQuery<User>({ queryKey: [\"user\"], queryFn: fetchUser })'.",
+  },
+  {
+    question: "Is any of my proprietary API JSON sent to external servers or telemetry during generation?",
+    answer: "No, never. All parsing, Abstract Syntax Tree generation, and TypeScript code emission occurs 100% locally in your web browser via client-side JavaScript and Web Workers. No network requests are made, no telemetry logs your data, and zero third-party APIs have access to your payload.",
+  },
+];
+---
+
+<ToolLayout
+  title={siteSeo.jsonToTypescript.title}
+  description={siteSeo.jsonToTypescript.description}
+  canonicalUrl={siteSeo.jsonToTypescript.canonicalUrl}
+  ogImage={siteSeo.jsonToTypescript.ogImage}
+  keywords={siteSeo.jsonToTypescript.secondaryKeywords}
+  h1="Free JSON to TypeScript Converter"
+  subtitle="Convert JSON data, API payloads, and arrays into clean, type-safe TypeScript interfaces and types with multi-sample inference and zero server uploads."
+  badge="TypeScript 5+ Compatible"
+  faqs={faqs}
+>
+  <div slot="workspace">
+    <GeneratorWorkspace mode="typescript" />
+  </div>
+
+  <div slot="content" class="space-y-12">
+    <!-- Introduction & Overview -->
+    <section>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] mb-4">
+        Engineering Strict TypeScript Contracts from Raw JSON Payloads
+      </h2>
+      <p class="text-base leading-relaxed text-[var(--color-body)]">
+        In modern full-stack web development, frontend client applications constantly interface with dynamic backend APIs, third-party microservices, headless CMS platforms, and document databases. While TypeScript provides compile-time guarantees, the external boundaries of an application remain inherently dynamic. Manually authoring TypeScript types for complex API endpoints is not only labor-intensive and tedious—it is a leading cause of production runtime errors when nullable fields or conditional keys are overlooked.
+      </p>
+      <p class="mt-3 text-base leading-relaxed text-[var(--color-body)]">
+        This developer utility is built to eliminate that friction. Powered by a deterministic Abstract Syntax Tree (AST) engine, our tool synthesizes comprehensive, strongly-typed TypeScript interfaces and type aliases directly from JSON data in microseconds.
+      </p>
+    </section>
+
+    <!-- Multi-Sample Inference Deep-Dive -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        1. The Multi-Sample Advantage: Detecting Conditional and Nullable Fields
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        The fundamental flaw of traditional online JSON-to-TypeScript converters is that they operate on only a single JSON payload. In production systems, a single sample payload represents only one conditional branch of a backend model. For example, an active user might have an email, bio, and phone number, whereas a newly registered guest might have no phone and a null bio. Inferring types from only one sample results in falsely rigid contracts where optional properties are marked as required.
+      </p>
+      <p class="text-sm sm:text-base leading-relaxed mb-6">
+        Our generator solves this through <strong>Multi-Sample Synthesis</strong>. You can provide up to 20 distinct JSON payloads representing different states of the same entity (e.g., paginated lists, empty states, error objects, and legacy records). The inference engine computes an observation frequency matrix across all keys:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+            Input: Multi-Sample Variations
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-[var(--color-body)] border border-[var(--color-hairline)]">// Sample 1: Completed Profile
+&#123;
+  "id": 101,
+  "name": "Sarah Connor",
+  "email": "sarah@resistance.org",
+  "status": "active",
+  "settings": &#123; "newsletter": true &#125;
+&#125;
+
+// Sample 2: Incomplete Profile
+&#123;
+  "id": 102,
+  "name": "John Doe",
+  "status": "pending",
+  "bio": null
+&#125;</pre>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+            Synthesized TypeScript Interface
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-blue-600 dark:text-blue-400 border border-[var(--color-hairline)]">export interface User &#123;
+  id: number;
+  name: string;
+  email?: string;
+  status: string;
+  settings?: UserSettings;
+  bio?: string | null;
+&#125;
+
+export interface UserSettings &#123;
+  newsletter: boolean;
+&#125;</pre>
+        </div>
+      </div>
+
+      <p class="text-sm text-[var(--color-mute)]">
+        Notice how <code class="font-mono text-xs">email</code> is recognized as optional (<code class="font-mono text-xs">?</code>) because it is omitted in Sample 2. Meanwhile, <code class="font-mono text-xs">bio</code> is correctly typed as <code class="font-mono text-xs">bio?: string | null;</code> because it is absent in Sample 1 and explicitly <code class="font-mono text-xs">null</code> in Sample 2.
+      </p>
+    </section>
+
+    <!-- Structural Typing vs Nominal Typing & Architecture -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        2. Structural Typing, Interfaces vs. Type Aliases, and Naming Collision Avoidance
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        TypeScript relies on a structural type system (duck typing). Unlike nominal languages like Java or C# where two types with identical fields cannot be substituted unless they inherit from the same class, TypeScript considers two objects compatible as long as their shapes match. This distinction impacts how code generation should be architected:
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Interface vs. Type Alias Selection
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            By default, our tool emits TypeScript <code class="font-mono text-xs">interface</code> declarations. Interfaces allow for declaration merging and can be extended cleanly across modules via <code class="font-mono text-xs">interface AdminUser extends User &#123; ... &#125;</code>. However, for architectures utilizing union types, root primitives, or immutable functional patterns, you can toggle the declaration mode to emit <code class="font-mono text-xs">type User = &#123; ... &#125;</code> with zero friction.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Deterministic Naming &amp; Recursive AST Traversal
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            When APIs return deeply nested trees, child object names are inferred using PascalCase word boundary detection. A nested key path such as <code class="font-mono text-xs">customer.payment_method</code> transforms naturally into <code class="font-mono text-xs">CustomerPaymentMethod</code>. If an API payload reuses common property keys like <code class="font-mono text-xs">metadata</code> in multiple branches, our internal TypeNameRegistry disambiguates them to prevent identifier collisions in your project.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Safe Identifier Quoting &amp; Key Escaping
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            Real-world JSON frequently uses HTTP headers, hyphenated keys, or numerical property names (e.g. <code class="font-mono text-xs">"content-type"</code>, <code class="font-mono text-xs">"128x128"</code>, <code class="font-mono text-xs">"@version"</code>). The generator checks every key against the ECMAScript identifier specification and automatically wraps non-conforming properties in quotes (e.g., <code class="font-mono text-xs">"content-type": string;</code>) so your generated TypeScript compiles cleanly without syntax errors.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Best Practices for API Integration -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        3. Production Best Practices for Integrating Generated Types
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        Once you generate your TypeScript definitions, integrate them into your application codebase using these battle-tested engineering practices:
+      </p>
+      <ul class="list-disc pl-6 space-y-2 text-sm sm:text-base">
+        <li><strong>Centralize Type Declarations:</strong> Store generated API types in a dedicated domain folder (e.g. <code class="font-mono text-xs">src/types/api/orders.ts</code>) rather than scattering inline definitions inside React components.</li>
+        <li><strong>Leverage Readonly Modifiers:</strong> For Redux, Zustand, or TanStack Query state caches, enable the <em>Readonly Properties</em> toggle to enforce immutable state transformations and prevent accidental state mutation bugs.</li>
+        <li><strong>Annotate HTTP Client Generic Hooks:</strong> When using Fetch, Axios, or Ky, pass the inferred root type as a generic parameter (e.g., <code class="font-mono text-xs">api.get&lt;UserResponse&gt;("/users")</code>) to achieve full end-to-end auto-completion in your IDE.</li>
+      </ul>
+    </section>
+  </div>
+</ToolLayout>
+
+<script>
+  import "../../scripts/json-to-typescript";
+</script>

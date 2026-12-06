@@ -1,0 +1,10 @@
+# ==============================================================================
+# Cloudflare Pages Redirect Rules (_redirects)
+# Domain: https://jsontoconverter.com
+# ==============================================================================
+
+# Legacy / Alternative Sitemap Redirect to Sitemap Index
+/sitemap.xml /sitemap-index.xml 301
+
+# Cloudflare Pages handles www -> non-www and HTTP -> HTTPS via edge SSL settings
+# If using Cloudflare Pages custom domains, attach both jsontoconverter.com and www.jsontoconverter.com

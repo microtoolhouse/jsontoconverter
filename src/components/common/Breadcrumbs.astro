@@ -1,0 +1,55 @@
+---
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+  class?: string;
+}
+
+const { items, class: className = '' } = Astro.props;
+
+function getRelativeHref(url: string): string {
+  if (url.startsWith('https://jsontoconverter.com')) {
+    const rel = url.replace('https://jsontoconverter.com', '');
+    return rel || '/';
+  }
+  return url;
+}
+---
+
+{items && items.length > 0 && (
+  <nav aria-label="Breadcrumb" class={`text-xs text-[var(--color-mute)] ${className}`}>
+    <ol class="flex flex-wrap items-center gap-2" itemscope itemtype="https://schema.org/BreadcrumbList">
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <li
+            class="flex items-center gap-2"
+            itemprop="itemListElement"
+            itemscope
+            itemtype="https://schema.org/ListItem"
+          >
+            {isLast ? (
+              <span class="font-medium text-[var(--color-ink)]" itemprop="name" aria-current="page">
+                {item.name}
+              </span>
+            ) : (
+              <a
+                href={getRelativeHref(item.url)}
+                class="hover:text-[var(--color-ink)] transition-colors"
+                itemprop="item"
+              >
+                <span itemprop="name">{item.name}</span>
+              </a>
+            )}
+            <meta itemprop="position" content={String(index + 1)} />
+            {!isLast && <span class="select-none text-[var(--color-hairline)]" aria-hidden="true">/</span>}
+          </li>
+        );
+      })}
+    </ol>
+  </nav>
+)}

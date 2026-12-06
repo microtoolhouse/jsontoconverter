@@ -1,0 +1,129 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteSeo } from "../data/seo/siteSeo";
+import { siteConfig } from "../lib/config/site";
+---
+
+<BaseLayout
+  title={siteSeo.notFound.title}
+  description={siteSeo.notFound.description}
+  canonicalUrl=""
+  ogImage={siteSeo.notFound.ogImage}
+  noIndex={true}
+  robots="noindex, follow"
+>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 py-20 text-center">
+    <!-- Status Badge -->
+    <div class="inline-flex h-14 w-14 items-center justify-center rounded-[10px] bg-[var(--color-canvas-subtle)] border border-[var(--color-hairline)] text-2xl font-mono font-bold text-[var(--color-ink)] mb-4 shadow-xs">
+      404
+    </div>
+
+    <!-- Main Heading -->
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-ink)] leading-tight">
+      404 – Page Not Found
+    </h1>
+
+    <p class="mt-4 text-base sm:text-lg text-[var(--color-body)] max-w-lg mx-auto leading-relaxed">
+      The requested URL does not exist or may have been relocated. All our free JSON developer tools and documentation remain available below.
+    </p>
+
+    <!-- Prominent Homepage Link -->
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 rounded-[6px] bg-[var(--color-ink)] px-6 py-3 text-sm font-semibold text-[var(--color-canvas)] shadow-xs hover:opacity-90 transition-opacity"
+      >
+        &larr; Back to Homepage
+      </a>
+      <a
+        href="/json-to-typescript/"
+        class="inline-flex items-center gap-2 rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] px-6 py-3 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-mute)] transition-all"
+      >
+        Explore Converter Tools &rarr;
+      </a>
+    </div>
+
+    <!-- Core Tools Navigation Grid -->
+    <div class="mt-14 pt-10 border-t border-[var(--color-hairline)] text-left">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--color-mute)] text-center mb-6">
+        Free Developer Utilities
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <a
+          href="/json-to-typescript/"
+          class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-blue-500/60 transition-all group"
+        >
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded bg-blue-500/10 text-xs font-mono font-bold text-blue-600 dark:text-blue-400">
+              TS
+            </span>
+            <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">TypeScript 5+</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--color-ink)] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            JSON to TypeScript
+          </h3>
+          <p class="mt-1 text-xs text-[var(--color-body)] leading-relaxed">
+            Generate clean interfaces, types, and union models from API responses.
+          </p>
+        </a>
+
+        <a
+          href="/json-to-zod/"
+          class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-purple-500/60 transition-all group"
+        >
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded bg-purple-500/10 text-xs font-mono font-bold text-purple-600 dark:text-purple-400">
+              z
+            </span>
+            <span class="text-xs font-semibold text-purple-600 dark:text-purple-400">Zod 4 Target</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--color-ink)] group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+            JSON to Zod Schema
+          </h3>
+          <p class="mt-1 text-xs text-[var(--color-body)] leading-relaxed">
+            Generate runtime validation schemas and inferred static TypeScript types.
+          </p>
+        </a>
+
+        <a
+          href="/json-to-csv/"
+          class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 hover:border-emerald-500/60 transition-all group"
+        >
+          <div class="flex items-center gap-2 mb-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded bg-emerald-500/10 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+              CSV
+            </span>
+            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">RFC 4180</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--color-ink)] group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            JSON to CSV Converter
+          </h3>
+          <p class="mt-1 text-xs text-[var(--color-body)] leading-relaxed">
+            Convert objects and arrays to Excel spreadsheets with formula injection defense.
+          </p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Useful Developer Guides -->
+    <div class="mt-10 pt-6 border-t border-[var(--color-hairline)] text-xs text-[var(--color-mute)] flex flex-wrap items-center justify-center gap-4">
+      <span>Popular Guides:</span>
+      <a href="/guides/json-to-typescript/" class="hover:text-[var(--color-ink)] underline hover:no-underline">
+        JSON to TypeScript Guide
+      </a>
+      <span>&bull;</span>
+      <a href="/guides/json-to-zod/" class="hover:text-[var(--color-ink)] underline hover:no-underline">
+        Zod 4 Schemas Guide
+      </a>
+      <span>&bull;</span>
+      <a href="/guides/json-to-csv/" class="hover:text-[var(--color-ink)] underline hover:no-underline">
+        JSON to CSV Flattening
+      </a>
+      <span>&bull;</span>
+      <a href="/guides/optional-vs-nullable/" class="hover:text-[var(--color-ink)] underline hover:no-underline">
+        Optional vs Nullable
+      </a>
+    </div>
+  </div>
+</BaseLayout>

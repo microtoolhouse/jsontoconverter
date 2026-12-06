@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e575" />
+      <stop offset="30%" stop-color="#0041a8" />
+      <stop offset="70%" stop-color="#0080ff" />
+      <stop offset="100%" stop-color="#00d4ff" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded container -->
+  <rect width="96" height="96" rx="28" fill="url(#bg)" />
+  <!-- Document body -->
+  <path d="M29 22 C29 19.5 31 18 33.5 18 L57 18 L69 30 L69 74 C69 76.5 67 78 64.5 78 L33.5 78 C31 78 29 76.5 29 74 Z" fill="#f0f2f5" stroke="#00e575" stroke-width="4.5" stroke-linejoin="round" />
+  <!-- Fold corner -->
+  <path d="M57 18 L57 30 L69 30" fill="#d8dce2" stroke="#00e575" stroke-width="3.5" stroke-linejoin="round" />
+  <!-- Braces { } -->
+  <text x="49" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="900" fill="#00e575" text-anchor="middle" dominant-baseline="central">{ }</text>
+</svg>

@@ -1,0 +1,46 @@
+---
+---
+<div
+  id="app-toast"
+  role="status"
+  aria-live="polite"
+  class="fixed bottom-6 right-6 z-[60] flex items-center gap-2 rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] px-4 py-3 text-sm font-medium text-[var(--color-ink)] shadow-lg transition-all duration-200 translate-y-12 opacity-0 pointer-events-none"
+>
+  <span id="toast-icon" class="text-base">✓</span>
+  <span id="toast-message">Action successful</span>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      showToast: (message: string, type?: "success" | "error" | "info") => void;
+    }
+  }
+
+  window.showToast = (message: string, type = "success") => {
+    const toast = document.getElementById("app-toast");
+    const toastMsg = document.getElementById("toast-message");
+    const toastIcon = document.getElementById("toast-icon");
+    if (!toast || !toastMsg || !toastIcon) return;
+
+    toastMsg.textContent = message;
+    if (type === "success") {
+      toastIcon.textContent = "✓";
+      toastIcon.className = "text-emerald-500 font-bold";
+    } else if (type === "error") {
+      toastIcon.textContent = "✕";
+      toastIcon.className = "text-red-500 font-bold";
+    } else {
+      toastIcon.textContent = "ℹ";
+      toastIcon.className = "text-blue-500 font-bold";
+    }
+
+    toast.classList.remove("translate-y-12", "opacity-0", "pointer-events-none");
+    toast.classList.add("translate-y-0", "opacity-100");
+
+    setTimeout(() => {
+      toast.classList.remove("translate-y-0", "opacity-100");
+      toast.classList.add("translate-y-12", "opacity-0", "pointer-events-none");
+    }, 2800);
+  };
+</script>

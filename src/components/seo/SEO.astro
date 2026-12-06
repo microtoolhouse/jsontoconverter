@@ -1,0 +1,91 @@
+---
+import { siteConfig } from '../../lib/config/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalUrl?: string;
+  noIndex?: boolean;
+  robots?: string;
+  type?: 'website' | 'article';
+  ogImage?: {
+    url: string;
+    width?: number;
+    height?: number;
+    alt?: string;
+  };
+  keywords?: string[];
+  schema?: object | null;
+}
+
+const {
+  title,
+  description,
+  canonicalUrl,
+  noIndex = false,
+  robots: customRobots,
+  type = 'website',
+  ogImage = {
+    url: `${siteConfig.siteUrl}/images/og-default.png`,
+    width: 1200,
+    height: 630,
+    alt: `${siteConfig.name} - Free Developer Tools`,
+  },
+  keywords = [],
+  schema = null,
+} = Astro.props;
+
+// Determine page URL for Open Graph
+const pageUrl = canonicalUrl || `${siteConfig.siteUrl}${Astro.url.pathname}`;
+
+// Protect staging if domain is set to localhost, else follow explicit customRobots or noIndex
+const isLocalhost = siteConfig.siteUrl.includes('localhost');
+const shouldNoIndex = noIndex || isLocalhost;
+
+const robotsDirective = customRobots
+  ? customRobots
+  : shouldNoIndex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+---
+
+<!-- Core Technical SEO Meta -->
+<title>{title}</title>
+<meta name="description" content={description} />
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+<!-- Robots Directive -->
+<meta name="robots" content={robotsDirective} />
+
+<!-- Optional Keywords Tag for non-Google crawlers -->
+{keywords.length > 0 && (
+  <meta name="keywords" content={keywords.join(', ')} />
+)}
+
+<!-- Open Graph (OG) Meta Tags -->
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:image" content={ogImage.url} />
+<meta property="og:image:width" content={String(ogImage.width || 1200)} />
+<meta property="og:image:height" content={String(ogImage.height || 630)} />
+<meta property="og:image:alt" content={ogImage.alt || title} />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter / X Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage.url} />
+<meta name="twitter:image:alt" content={ogImage.alt || title} />
+
+<!-- Structured Data (JSON-LD) -->
+{schema && (
+  <script
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(schema)}
+  />
+)}

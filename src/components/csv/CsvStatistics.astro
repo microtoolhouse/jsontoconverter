@@ -1,0 +1,38 @@
+---
+---
+<div class="rounded-[8px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-5 text-sm">
+  <div class="flex items-center justify-between border-b border-[var(--color-hairline)] pb-3 mb-4">
+    <h3 class="font-semibold text-base text-[var(--color-ink)] flex items-center gap-2">
+      <svg class="h-4 w-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      CSV Conversion Summary
+    </h3>
+    <span id="csv-status-badge" class="px-2.5 py-1 rounded-full bg-[var(--color-canvas-subtle)] text-[var(--color-body)] border border-[var(--color-hairline)] text-xs font-medium">
+      Ready
+    </span>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+    <div class="rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] p-2.5">
+      <div class="text-xs text-[var(--color-mute)] uppercase font-medium">Records</div>
+      <div id="stat-records" class="text-lg font-bold text-[var(--color-ink)] font-mono">0</div>
+    </div>
+    <div class="rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] p-2.5">
+      <div class="text-xs text-[var(--color-mute)] uppercase font-medium">Columns</div>
+      <div id="stat-columns" class="text-lg font-bold text-[var(--color-ink)] font-mono">0</div>
+    </div>
+    <div class="rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] p-2.5">
+      <div class="text-xs text-[var(--color-mute)] uppercase font-medium">Previewed</div>
+      <div id="stat-previewed" class="text-lg font-bold text-[var(--color-ink)] font-mono">0</div>
+    </div>
+    <div class="rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] p-2.5">
+      <div class="text-xs text-[var(--color-mute)] uppercase font-medium">Flattened</div>
+      <div id="stat-flattened" class="text-lg font-bold text-[var(--color-ink)] font-mono">0</div>
+    </div>
+    <div class="rounded-[6px] border border-[var(--color-hairline)] bg-[var(--color-canvas)] p-2.5 col-span-2 sm:col-span-1">
+      <div class="text-xs text-[var(--color-mute)] uppercase font-medium">File Size</div>
+      <div id="stat-size" class="text-lg font-bold text-[var(--color-ink)] font-mono">0 B</div>
+    </div>
+  </div>
+</div>

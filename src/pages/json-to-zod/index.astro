@@ -1,0 +1,209 @@
+---
+import ToolLayout from "../../layouts/ToolLayout.astro";
+import GeneratorWorkspace from "../../components/generator/GeneratorWorkspace.astro";
+import { siteSeo } from "../../data/seo/siteSeo";
+
+const faqs = [
+  {
+    question: "What is Zod and why is runtime JSON validation necessary in TypeScript?",
+    answer: "TypeScript types exist exclusively at compile time—when your code is compiled to JavaScript and runs in a browser or Node.js environment, all interfaces and types are completely erased. If an external API returns unexpected null values, missing fields, or stringified numbers, TypeScript cannot prevent runtime crashes (like 'TypeError: Cannot read properties of undefined'). Zod is a TypeScript-first schema declaration and validation library. It validates untrusted runtime JSON data against defined contracts, ensuring data conforms exactly to expected shapes before your business logic executes.",
+  },
+  {
+    question: "What are the key architectural improvements in Zod 4?",
+    answer: "Zod 4 represents a major rewrite focused on performance, modularity, and modern JavaScript standards. Key improvements include: up to 10x faster parsing throughput, substantially smaller client-side bundle sizes through improved tree-shaking, streamlined error reporting structures, and enhanced type inference ergonomics. Our generator targets Zod 4 syntax by default while producing output that remains 100% backwards-compatible with Zod 3.",
+  },
+  {
+    question: "How do I safely parse and validate API responses with safeParse()?",
+    answer: "Instead of calling 'schema.parse()' (which throws runtime exceptions on validation errors), production applications should use 'schema.safeParse(data)'. It returns a discriminated union result: if 'result.success' is true, 'result.data' contains the strongly-typed validated payload; if 'result.success' is false, 'result.error' contains a formatted ZodError detailing every failing property path and issue.",
+  },
+  {
+    question: "How does the generator distinguish between .optional() and .nullable() in Zod?",
+    answer: "A required, non-null field produces 'z.string()'. An optional field (a key omitted entirely in some samples) produces 'z.string().optional()'. A field present in all samples but containing explicit null values produces 'z.string().nullable()'. If a field is both absent in some samples and null in others, our engine accurately synthesizes 'z.string().nullable().optional()'.",
+  },
+  {
+    question: "What does z.infer<typeof Schema> do and how does it prevent code duplication?",
+    answer: "'z.infer<typeof Schema>' leverages TypeScript's conditional type inference to extract the exact static TypeScript type directly from your runtime Zod schema. This establishes a 'single source of truth' for your codebase: you define your data contract once in Zod, and your compile-time types automatically update without needing to manually synchronize separate interface files.",
+  },
+  {
+    question: "What is the difference between .strip(), .strict(), and .passthrough() modes?",
+    answer: "These modes dictate how Zod handles unrecognized keys in JSON objects: 1) Strip (default): Silently strips away keys not defined in the schema. Ideal for consuming third-party APIs that frequently add new fields. 2) Strict ('.strict()'): Rejects the payload with an error if unrecognized keys are present. Recommended for API mutation endpoints to prevent accidental field injection. 3) Passthrough ('.passthrough()'): Retains unrecognized keys in the parsed object without validating them.",
+  },
+  {
+    question: "Does this generator automatically detect string formats like Email, URL, and UUID?",
+    answer: "Yes. Our AST inference engine analyzes string values against standard RFC patterns: if a string satisfies email formatting, it emits 'z.string().email()'; if it is an HTTP/HTTPS URL, it generates 'z.string().url()'; and if it matches UUID v4 regex, it emits 'z.string().uuid()'. You can toggle format detection on or off in the options panel.",
+  },
+  {
+    question: "How does the tool validate a root-level array of JSON objects?",
+    answer: "When your JSON input is a root array ('[ { ... }, { ... } ]'), the generator creates the discrete item schema (e.g., 'export const UserItemSchema = z.object({ ... })') and wraps it in a root array schema: 'export const UserSchema = z.array(UserItemSchema)'. The corresponding TypeScript type is inferred as 'export type User = z.infer<typeof UserSchema>;'.",
+  },
+  {
+    question: "How can I integrate generated Zod schemas with React Hook Form or Next.js Server Actions?",
+    answer: "For React Hook Form, install '@hookform/resolvers' and pass your generated schema to 'useForm({ resolver: zodResolver(UserSchema) })' for instant client-side form validation. In Next.js Server Actions or Astro API endpoints, parse incoming formData or JSON payloads via 'const parsed = UserSchema.safeParse(await request.json())' to guarantee full backend security before updating databases.",
+  },
+  {
+    question: "Does this online generator upload or store my confidential JSON payloads on external servers?",
+    answer: "No. All JSON parsing, schema construction, and live in-memory safeParse validation runs 100% locally inside your web browser sandbox using Web Workers. No payloads, tokens, or sample records are ever transmitted over the network or stored on any database.",
+  },
+];
+---
+
+<ToolLayout
+  title={siteSeo.jsonToZod.title}
+  description={siteSeo.jsonToZod.description}
+  canonicalUrl={siteSeo.jsonToZod.canonicalUrl}
+  ogImage={siteSeo.jsonToZod.ogImage}
+  keywords={siteSeo.jsonToZod.secondaryKeywords}
+  h1="Free JSON to Zod Schema Generator"
+  subtitle="Generate Zod 4 validation schemas and static TypeScript types from JSON objects and API samples with instant local verification."
+  badge="Zod 4 Initial Output Target"
+  faqs={faqs}
+>
+  <div slot="workspace">
+    <GeneratorWorkspace mode="zod" />
+  </div>
+
+  <div slot="content" class="space-y-12">
+    <!-- Introduction & Overview -->
+    <section>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-[var(--color-ink)] mb-4">
+        Bridging Static TypeScript Types and Production Runtime Safety with Zod 4
+      </h2>
+      <p class="text-base leading-relaxed text-[var(--color-body)]">
+        For years, TypeScript developers operated under a dangerous illusion: annotating network responses with type assertions such as <code class="font-mono text-xs bg-[var(--color-canvas-subtle)] px-1.5 py-0.5 rounded">const user = await res.json() as User</code> seemed sufficient. However, TypeScript's type checker only exists at compile time. Once deployed to production, compiled JavaScript executes without any runtime type guards. If a backend database field changes, a third-party webhook payload drops a property, or an API returns an error structure instead of expected data, the application will inevitably crash with unhandled exceptions.
+      </p>
+      <p class="mt-3 text-base leading-relaxed text-[var(--color-body)]">
+        <strong>Zod 4</strong> fundamentally resolves this vulnerability by treating schema declaration as a first-class runtime construct. Instead of defining static types first and writing separate manual validation functions, you define a declarative Zod schema once. From that single schema, TypeScript statically infers the exact compile-time type, creating an unbreakable, unified contract across your entire stack.
+      </p>
+    </section>
+
+    <!-- Zod 4 Engine & Code Example -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        1. Automated Schema Inference Engine &amp; Zod 4 Optimizations
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        Our generator analyzes your JSON payloads and constructs a complete Abstract Syntax Tree (AST). It inspects primitive values, identifies recursive object relationships, detects homogeneous and union arrays, and maps formatting constraints directly to Zod 4 validators:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+            Input: Raw JSON API Response
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-[var(--color-body)] border border-[var(--color-hairline)]">&#123;
+  "id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+  "username": "alex_dev",
+  "email": "alex@company.com",
+  "website": "https://company.com",
+  "role": "editor",
+  "isActive": true,
+  "lastLogin": null,
+  "permissions": ["read", "write"]
+&#125;</pre>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--color-mute)] mb-2 font-mono">
+            Generated Zod 4 Schema + Inferred Type
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-blue-600 dark:text-blue-400 border border-[var(--color-hairline)]">import &#123; z &#125; from "zod";
+
+export const UserSchema = z.object(&#123;
+  id: z.string().uuid(),
+  username: z.string(),
+  email: z.string().email(),
+  website: z.string().url(),
+  role: z.string(),
+  isActive: z.boolean(),
+  lastLogin: z.string().nullable(),
+  permissions: z.array(z.string()),
+&#125;);
+
+export type User = z.infer&lt;typeof UserSchema&gt;;</pre>
+        </div>
+      </div>
+
+      <p class="text-sm text-[var(--color-mute)]">
+        The emitted schema intelligently chains format refinements—such as <code class="font-mono text-xs">.uuid()</code>, <code class="font-mono text-xs">.email()</code>, and <code class="font-mono text-xs">.url()</code>—while cleanly mapping explicit null states with <code class="font-mono text-xs">.nullable()</code>. The exported <code class="font-mono text-xs">z.infer&lt;typeof UserSchema&gt;</code> guarantees zero duplicate type maintenance.
+      </p>
+    </section>
+
+    <!-- Schema Strictness & Production Defense -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        2. Object Strictness Modes: Strip, Strict, and Passthrough Explained
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        When validating real-world JSON objects, controlling how unrecognized or unexpected keys are handled is vital for security and backward compatibility. Our generator allows you to configure your preferred strictness mode:
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Strip Mode (Default Zod Behavior)
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            By default, Zod silently removes any keys that are not explicitly defined in the schema during parsing. This is the optimal configuration for consuming external REST APIs or webhooks, ensuring that minor additive changes from upstream services do not cause breaking changes in your client application.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Strict Mode (<code class="font-mono text-xs bg-[var(--color-canvas-subtle)] px-1.5 py-0.5 rounded">.strict()</code>)
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            Enabling strict mode instructs Zod to fail validation and throw an error if any unrecognized properties are detected in the payload. This is highly recommended for backend API mutation endpoints, form submissions, and database update handlers to protect against mass-assignment and parameter-injection vulnerabilities.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Passthrough Mode (<code class="font-mono text-xs bg-[var(--color-canvas-subtle)] px-1.5 py-0.5 rounded">.passthrough()</code>)
+          </h4>
+          <p class="text-sm sm:text-base leading-relaxed">
+            Passthrough mode validates defined keys while preserving all unknown extra properties on the parsed object without validation. This is standard when building API gateways, middleware proxies, or logging pipelines that forward data to downstream microservices.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safe Parsing & Framework Integration -->
+    <section class="rounded-[10px] border border-[var(--color-hairline)] bg-[var(--color-canvas-elevated)] p-6 sm:p-8">
+      <h3 class="text-xl font-bold text-[var(--color-ink)] mb-3">
+        3. Real-World Integration: Safe Parsing and Framework Architecture
+      </h3>
+      <p class="text-sm sm:text-base leading-relaxed mb-4">
+        To achieve resilient, crash-free applications, follow the <code class="font-mono text-xs">safeParse()</code> validation pattern across your application layers:
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <h4 class="font-bold text-base text-[var(--color-ink)] mb-1">
+            Resilient API Client Pipeline
+          </h4>
+          <pre class="bg-[var(--color-canvas-subtle)] p-4 rounded-[8px] text-xs font-mono overflow-x-auto text-[var(--color-body)] border border-[var(--color-hairline)]">async function fetchUser(id: string): Promise&lt;User&gt; &#123;
+  const res = await fetch(`/api/users/$&#123;id&#125;`);
+  const rawData = await res.json();
+
+  // Validate at runtime using the generated Zod schema
+  const result = UserSchema.safeParse(rawData);
+  if (!result.success) &#123;
+    console.error("API Contract Violation:", result.error.format());
+    throw new Error("Invalid payload received from server.");
+  &#125;
+
+  return result.data; // Fully typed as User
+&#125;</pre>
+        </div>
+
+        <p class="text-sm sm:text-base leading-relaxed">
+          The generated schemas plug seamlessly into modern full-stack libraries, including <strong>React Hook Form</strong> via <code class="font-mono text-xs">@hookform/resolvers/zod</code> for instant form validation, <strong>tRPC</strong> for end-to-end type-safe RPC endpoints, and <strong>Astro/Next.js API endpoints</strong> for validating incoming JSON request bodies before database operations.
+        </p>
+      </div>
+    </section>
+  </div>
+</ToolLayout>
+
+<script>
+  import "../../scripts/json-to-zod";
+</script>
