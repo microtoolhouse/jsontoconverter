@@ -2,11 +2,7 @@ export function initTheme(): void {
   if (typeof window === "undefined") return;
 
   const savedTheme = localStorage.getItem("theme");
-  const systemPrefersDark = window.matchMedia(
-    "(prefers-color-scheme: dark)"
-  ).matches;
-
-  const isDark = savedTheme ? savedTheme === "dark" : systemPrefersDark;
+  const isDark = savedTheme === "dark";
 
   if (isDark) {
     document.documentElement.classList.add("dark");

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 .poppins-regular {
   font-family: "Poppins", sans-serif;

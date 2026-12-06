@@ -54,12 +54,12 @@ const {
       schema={schemaJson}
     />
 
-    <!-- Favicon Links per specifications -->
-    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <!-- Lightweight Favicon Links -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Json" />
+    <meta name="apple-mobile-web-app-title" content="JSON Converter" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Google Font: Poppins (Optimized Non-blocking with font-display: swap) -->
@@ -83,15 +83,20 @@ const {
       />
     </noscript>
 
-    <!-- Inline script to prevent theme flash -->
+    <!-- Google Analytics / Tag Manager -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-NQ4Z9DD8"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
+    <!-- Inline script to prevent theme flash (defaults to light mode) -->
     <script is:inline>
       (function () {
         try {
           const savedTheme = localStorage.getItem("theme");
-          const systemPrefersDark = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-          ).matches;
-          if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+          if (savedTheme === "dark") {
             document.documentElement.classList.add("dark");
           } else {
             document.documentElement.classList.remove("dark");

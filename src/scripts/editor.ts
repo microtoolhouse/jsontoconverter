@@ -1,5 +1,5 @@
 import { EditorView, basicSetup } from "codemirror";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import { json } from "@codemirror/lang-json";
 import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
@@ -21,6 +21,7 @@ export function createCodeEditor(
     onChange?: (value: string) => void;
   } = {}
 ): EditorInstance {
+  const themeCompartment = new Compartment();
   const extensions = [basicSetup];
 
   if (options.language === "json") {
@@ -33,9 +34,7 @@ export function createCodeEditor(
     extensions.push(EditorState.readOnly.of(true));
   }
 
-  if (options.isDark) {
-    extensions.push(oneDark);
-  }
+  extensions.push(themeCompartment.of(options.isDark ? oneDark : []));
 
   if (options.onChange) {
     extensions.push(
@@ -57,6 +56,19 @@ export function createCodeEditor(
     parent: container,
   });
 
+  const onThemeChange = (e: Event) => {
+    const custom = e as CustomEvent<{ isDark?: boolean }>;
+    const dark =
+      typeof custom.detail?.isDark === "boolean"
+        ? custom.detail.isDark
+        : document.documentElement.classList.contains("dark");
+    view.dispatch({
+      effects: themeCompartment.reconfigure(dark ? oneDark : []),
+    });
+  };
+
+  window.addEventListener("theme-changed", onThemeChange);
+
   return {
     view,
     getValue: () => view.state.doc.toString(),
@@ -65,6 +77,9 @@ export function createCodeEditor(
         changes: { from: 0, to: view.state.doc.length, insert: val },
       });
     },
-    destroy: () => view.destroy(),
+    destroy: () => {
+      window.removeEventListener("theme-changed", onThemeChange);
+      view.destroy();
+    },
   };
 }
